@@ -1,8 +1,7 @@
 /// zuraffa_wasm_ios — the iOS adapter of the
-/// `zuraffa_wasm` federated plugin: register, channel, typed exception, port.
+/// `zuraffa_wasm` federated plugin: channel, typed failure taxonomy, port.
 library;
 
-export 'src/register.dart';
 export 'src/ios_wasm_channel.dart';
-export 'src/ios_wasm_exception.dart';
+export 'src/ios_wasm_failure.dart';
 export 'src/ios_wasm_port.dart';

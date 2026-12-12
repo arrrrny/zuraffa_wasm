@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'wasm_exception.dart';
-import 'wasm_module.dart';
+import 'compiled_wasm_module.dart';
 import 'wasm_port.dart';
 import 'wasm_value.dart';
 
@@ -12,102 +11,101 @@ import 'wasm_value.dart';
 /// into typed failures before they reach the platform.
 class WasmService {
   final WasmPort port;
-  final Map<String, WasmModule> _modules = {};
+  final Map<String, CompiledWasmModule> _modules = {};
 
   WasmService({required this.port});
 
   /// The compiled modules currently held by this service.
   Set<String> get compiledModules => Set.unmodifiable(_modules.keys);
 
-  Future<bool> supported() => port.isSupported();
+  Future<Result<bool, AppFailure>> supported(ZfaContext context) =>
+      port.isSupported(context);
 
-  Future<WasmModule> compile({
+  Future<Result<CompiledWasmModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
+    required ZfaContext context,
   }) async {
     if (_modules.containsKey(id)) {
-      throw WasmException(
-        'already_compiled',
-        'Module "$id" is already compiled — unload it first.',
-        recoverable: false,
+      return Err(
+        AppFailure.conflict(
+          message: 'Module "$id" is already compiled — unload it first.',
+          code: 'already_compiled',
+        ),
       );
     }
-    final module = await port.compile(id: id, bytes: bytes);
-    _modules[id] = module;
-    return module;
+    final result = await port.compile(id: id, bytes: bytes, context: context);
+    return result.map((module) {
+      _modules[id] = module;
+      return module;
+    });
   }
 
-  Future<List<WasmValue>> call({
+  Future<Result<List<WasmValue>, AppFailure>> call({
     required String id,
     required String export,
     List<WasmValue> args = const [],
+    required ZfaContext context,
   }) async {
-    _requireCompiled(id);
-    return port.invoke(id: id, export: export, args: args);
+    final failure = _requireCompiled(id);
+    if (failure != null) return Err(failure);
+    return port.invoke(id: id, export: export, args: args, context: context);
   }
 
-  Future<void> unload({required String id}) async {
-    _requireCompiled(id);
-    await port.unload(id: id);
-    _modules.remove(id);
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async {
+    final failure = _requireCompiled(id);
+    if (failure != null) return Err(failure);
+    final result = await port.unload(id: id, context: context);
+    if (result.isOk) _modules.remove(id);
+    return result;
   }
 
-  void _requireCompiled(String id) {
-    if (!_modules.containsKey(id)) {
-      throw WasmException(
-        'not_compiled',
-        'Module "$id" is not compiled — call compile() first.',
-        recoverable: false,
-      );
-    }
-  }
+  AppFailure? _requireCompiled(String id) => _modules.containsKey(id)
+      ? null
+      : AppFailure.notFound(
+          message: 'Module "$id" is not compiled — call compile() first.',
+          code: 'not_compiled',
+        );
 }
 
-/// A port placeholder registered when no platform adapter was wired:
-/// every operation surfaces the typed `port_not_wired` failure instead of
-/// a null dereference at resolve time.
-class _UnwiredWasmPort implements WasmPort {
-  const _UnwiredWasmPort();
+/// A port placeholder used when no platform adapter was injected: every
+/// operation surfaces the typed `port_not_wired` failure instead of a null
+/// dereference at resolve time.
+class UnwiredWasmPort implements WasmPort {
+  const UnwiredWasmPort();
 
-  Never _unwired() => throw const WasmException(
-        'port_not_wired',
+  static AppFailure _unwired() => AppFailure.unexpected(
+    message:
         'No WasmPort was registered — wire the platform adapter '
         'for the running platform before resolving WasmService.',
-        recoverable: false,
-      );
+    code: 'port_not_wired',
+  );
 
   @override
-  Future<bool> isSupported() async => _unwired();
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async =>
+      Err(_unwired());
 
   @override
-  Future<WasmModule> compile({
+  Future<Result<CompiledWasmModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
-  }) =>
-      _unwired();
+    required ZfaContext context,
+  }) async => Err(_unwired());
 
   @override
-  Future<List<WasmValue>> invoke({
+  Future<Result<List<WasmValue>, AppFailure>> invoke({
     required String id,
     required String export,
     List<WasmValue> args = const [],
-  }) =>
-      _unwired();
+    required ZfaContext context,
+  }) async => Err(_unwired());
 
   @override
-  Future<void> unload({required String id}) => _unwired();
-}
-
-/// Registers the zuraffa_wasm stack onto [getIt]: the [WasmPort] is
-/// normally supplied by the platform adapter package for the running
-/// platform (e.g. `registerAndroidWasmDependencies`). Without a
-/// port the service resolves over the unwired placeholder and surfaces
-/// typed `port_not_wired` failures.
-void registerWasmDependencies(
-  GetIt getIt, {
-  WasmPort? port,
-}) {
-  getIt.registerLazySingleton<WasmService>(
-    () => WasmService(port: port ?? const _UnwiredWasmPort()),
-  );
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async => Err(_unwired());
 }

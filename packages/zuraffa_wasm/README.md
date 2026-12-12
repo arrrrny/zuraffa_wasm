@@ -3,23 +3,30 @@
 WebAssembly for the Zuraffa ecosystem: a pure-Dart port over an injected platform channel with federated android, ios, and macos adapters.
 
 Part of the [zuraffa_wasm](https://github.com/arrrrny/zuraffa_wasm) federated monorepo, built on the
-[Zuraffa](https://pub.dev/packages/zuraffa) framework.
+[zuraffa_core](https://pub.dev/packages/zuraffa_core) v8 kernel.
 
 ## Use
 
 ```dart
-final service = WasmService(port: myPlatformPort);
-final module = await service.compile(id: 'demo', bytes: moduleBytes);
+final context = ZfaContext.root();
+
+// The adapter package for the running platform supplies the port.
+final module = WasmModule(port: myPlatformPort);
+await module.start(context);
+
+final service = module.service!;
+final compiled = await service.compile(
+    id: 'demo', bytes: moduleBytes, context: context);
 final results = await service.call(
-    id: 'demo', export: 'run', args: [WasmI32(1)]);
-await service.unload(id: 'demo');
+    id: 'demo', export: 'run', args: [WasmI32(1)], context: context);
+await service.unload(id: 'demo', context: context);
+
+await module.stop();
 ```
 
-Wire the platform adapter for the running platform first — e.g.
-`registerAndroidWasmDependencies(getIt, channel: ...)` from
-the adapter package — then resolve `WasmService`, or call
-`registerWasmDependencies(getIt, port: ...)` directly. Without a
-wired port every call surfaces the typed `port_not_wired` failure.
+`WasmModule` is a `ZfaModule`: it is a descriptor, not a service locator.
+The port is constructor-injected by the app composition. Without a wired
+port every call surfaces the typed `port_not_wired` failure.
 
 ## Develop
 
