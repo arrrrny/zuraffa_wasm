@@ -38,6 +38,24 @@ void main() {
       expect(values.valueOrNull?.single, isA<WasmI32>());
     });
 
+    test('a malformed i64 payload surfaces as a typed failure', () async {
+      final channel = AndroidWasmChannel(
+        invoke: (_, __) async => {
+          'values': ['abc'],
+        },
+      );
+      final port = AndroidWasmPort(channel: channel);
+
+      final result = await port.invoke(
+        id: 'demo',
+        export: 'run',
+        context: context,
+      );
+
+      expect(result.errorOrNull, isA<UnexpectedFailure>());
+      expect(result.errorOrNull?.code, 'malformed_value');
+    });
+
     test('native error payloads surface as typed failures', () async {
       final channel = AndroidWasmChannel(
         invoke: (_, __) async => {

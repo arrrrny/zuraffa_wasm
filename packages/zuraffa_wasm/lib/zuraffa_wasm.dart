@@ -11,5 +11,6 @@ export 'src/compiled_wasm_module.dart';
 export 'src/wasm_exception.dart';
 export 'src/wasm_module.dart';
 export 'src/wasm_port.dart';
+export 'src/wasm_port_support.dart';
 export 'src/wasm_service.dart';
 export 'src/wasm_value.dart';

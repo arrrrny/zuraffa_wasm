@@ -111,8 +111,9 @@ void main() {
 
     test('unload releases the module and further calls fail typed', () async {
       await service.compile(id: 'demo', bytes: Uint8List(0), context: context);
-      await service.unload(id: 'demo', context: context);
+      final unloaded = await service.unload(id: 'demo', context: context);
 
+      expect(unloaded.isOk, isTrue);
       expect(service.compiledModules, isNot(contains('demo')));
       final result = await service.call(
         id: 'demo',
@@ -172,6 +173,47 @@ void main() {
       await module.stop();
       expect(module.service, isNull);
     });
+
+    test('start returns the context abort failure without wiring', () async {
+      final cancellation = CancellationToken();
+      cancellation.cancel();
+      final module = WasmModule(port: _RecordingPort());
+
+      final started = await module.start(
+        ZfaContext.root(cancellation: cancellation),
+      );
+
+      expect(started.errorOrNull, isA<CancelledFailure>());
+      expect(module.service, isNull);
+    });
+
+    test('descriptor hooks are empty no-ops', () {
+      final module = WasmModule(port: _RecordingPort());
+
+      module.registerDescriptors(ZfaTypeRegistry());
+      module.configure(ZfaBootstrapBuilder());
+
+      expect(module.service, isNull);
+    });
+
+    test(
+      'stop unloads every compiled module before dropping the service',
+      () async {
+        final port = _RecordingPort();
+        final module = WasmModule(port: port);
+        await module.start(context);
+        await module.service!.compile(
+          id: 'demo',
+          bytes: Uint8List(0),
+          context: context,
+        );
+
+        await module.stop();
+
+        expect(port.calls, contains('unload:demo'));
+        expect(module.service, isNull);
+      },
+    );
   });
 
   group('WasmValue', () {

@@ -35,12 +35,24 @@ class WasmModule implements ZfaModule {
 
   @override
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
     _service ??= WasmService(port: port);
     return const Ok<void, AppFailure>(null);
   }
 
   @override
   Future<void> stop() async {
+    final service = _service;
     _service = null;
+    if (service == null) return;
+    final context = ZfaContext.root();
+    for (final id in service.compiledModules.toList()) {
+      try {
+        await service.unload(id: id, context: context);
+      } catch (_) {
+        // Teardown is best-effort: a failing native unload must not abort it.
+      }
+    }
   }
 }

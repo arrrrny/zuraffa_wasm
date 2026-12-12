@@ -26,6 +26,8 @@ AppFailure defaultWasmFailure(String code, String message) => switch (code) {
   'user_cancelled' => AppFailure.cancelled(message: message, code: code),
   'permission_denied' => AppFailure.policyDenied(message: message, code: code),
   'unauthenticated' => AppFailure.unauthenticated(message: message, code: code),
+  // The native codes carry no dns/tls/connect/protocol/timeout detail, so
+  // the reason is genuinely unknown here rather than mis-mapped.
   'network' || 'network_error' => AppFailure.network(
     message: message,
     code: code,

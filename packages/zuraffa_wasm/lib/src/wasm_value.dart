@@ -11,18 +11,28 @@ sealed class WasmValue {
   /// the platform channel. i64 travels as a decimal string — channel
   /// payloads cannot carry a BigInt losslessly.
   Object encode() => switch (this) {
-        WasmI32(:final value) => value,
-        WasmI64(:final value) => value.toString(),
-        WasmF32(:final value) => value,
-        WasmF64(:final value) => value,
-      };
+    WasmI32(:final value) => value,
+    WasmI64(:final value) => value.toString(),
+    WasmF32(:final value) => value,
+    WasmF64(:final value) => value,
+  };
 
   /// Decodes a channel payload into a [WasmValue]: ints decode as
   /// i32, doubles as f64, and decimal strings as i64.
   static WasmValue decode(Object? raw) {
     if (raw is int) return WasmI32(raw);
     if (raw is double) return WasmF64(raw);
-    if (raw is String) return WasmI64(BigInt.parse(raw));
+    if (raw is String) {
+      final value = BigInt.tryParse(raw);
+      if (value == null) {
+        throw WasmException(
+          'malformed_value',
+          'Cannot decode "$raw" into a WasmValue: not a decimal i64.',
+          recoverable: false,
+        );
+      }
+      return WasmI64(value);
+    }
     throw WasmException(
       'malformed_value',
       'Cannot decode "$raw" into a WasmValue.',

@@ -49,26 +49,7 @@ class IosWasmPort implements WasmPort {
       'export': export,
       'args': [for (final arg in args) arg.encode()],
     }, context);
-    return result.flatMap((payload) {
-      final values = payload?['values'];
-      if (values is! List) {
-        return const Err<List<WasmValue>, AppFailure>(
-          UnexpectedFailure(
-            message: 'The invoke result carried no value list.',
-            code: 'malformed_response',
-          ),
-        );
-      }
-      try {
-        return Ok<List<WasmValue>, AppFailure>([
-          for (final raw in values) WasmValue.decode(raw),
-        ]);
-      } on WasmException catch (error) {
-        return Err<List<WasmValue>, AppFailure>(
-          UnexpectedFailure(message: error.message, code: error.code),
-        );
-      }
-    });
+    return decodeWasmValues(result);
   }
 
   @override
@@ -77,9 +58,6 @@ class IosWasmPort implements WasmPort {
     required ZfaContext context,
   }) async {
     final result = await channel.call('unload', {'id': id}, context);
-    return switch (result) {
-      Ok() => const Ok<void, AppFailure>(null),
-      Err(:final failure) => Err<void, AppFailure>(failure),
-    };
+    return unloadWasmModule(result);
   }
 }
