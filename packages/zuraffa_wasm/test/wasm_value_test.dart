@@ -20,4 +20,17 @@ void main() {
   test('f64 encodes to a double', () {
     expect(WasmF64(0.5).encode(), 0.5);
   });
+
+  test('a non-numeric i64 string throws the typed malformed_value', () {
+    expect(
+      () => WasmValue.decode('abc'),
+      throwsA(
+        isA<WasmException>().having(
+          (error) => error.code,
+          'code',
+          'malformed_value',
+        ),
+      ),
+    );
+  });
 }

@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_wasm/zuraffa_wasm.dart';
 
 import 'ios_wasm_channel.dart';
-import 'ios_wasm_exception.dart';
 
 /// iOS [WasmPort] over the typed
 /// [IosWasmChannel].
@@ -13,51 +13,51 @@ class IosWasmPort implements WasmPort {
   const IosWasmPort({required this.channel});
 
   @override
-  Future<bool> isSupported() async {
-    final result = await channel.call('isSupported', const {});
-    return result?['supported'] == true;
+  Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
+    final result = await channel.call('isSupported', const {}, context);
+    return result.map((payload) => payload?['supported'] == true);
   }
 
   @override
-  Future<WasmModule> compile({
+  Future<Result<CompiledWasmModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
+    required ZfaContext context,
   }) async {
     final result = await channel.call('compile', {
       'id': id,
       'bytes': bytes,
-    });
-    return WasmModule(
-      id: id,
-      byteLength:
-          (result?['byteLength'] as num?)?.toInt() ?? bytes.lengthInBytes,
+    }, context);
+    return result.map(
+      (payload) => CompiledWasmModule(
+        id: id,
+        byteLength:
+            (payload?['byteLength'] as num?)?.toInt() ?? bytes.lengthInBytes,
+      ),
     );
   }
 
   @override
-  Future<List<WasmValue>> invoke({
+  Future<Result<List<WasmValue>, AppFailure>> invoke({
     required String id,
     required String export,
     List<WasmValue> args = const [],
+    required ZfaContext context,
   }) async {
     final result = await channel.call('invoke', {
       'id': id,
       'export': export,
       'args': [for (final arg in args) arg.encode()],
-    });
-    final values = result?['values'];
-    if (values is! List) {
-      throw const IosWasmException(
-        'malformed_response',
-        'The invoke result carried no value list.',
-        recoverable: false,
-      );
-    }
-    return [for (final raw in values) WasmValue.decode(raw)];
+    }, context);
+    return decodeWasmValues(result);
   }
 
   @override
-  Future<void> unload({required String id}) async {
-    await channel.call('unload', {'id': id});
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async {
+    final result = await channel.call('unload', {'id': id}, context);
+    return unloadWasmModule(result);
   }
 }

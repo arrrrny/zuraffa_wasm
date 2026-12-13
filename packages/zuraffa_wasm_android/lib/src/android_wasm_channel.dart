@@ -1,20 +1,12 @@
+import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_wasm_platform/zuraffa_wasm_platform.dart';
 
-import 'android_wasm_exception.dart';
+import 'android_wasm_failure.dart';
 
 /// The Android channel: the shared
 /// [PlatformWasmEnvelope] machinery with the Android
 /// taxonomy as a pure data set.
 class AndroidWasmChannel {
-  /// Native codes that map recoverable; everything else (including
-  /// unknown codes) is non-recoverable, preserved verbatim.
-  static const Set<String> recoverableCodes = {
-    'user_cancelled',
-    'api_unavailable',
-    'not_supported',
-    'timeout',
-  };
-
   final ChannelInvoke invoke;
   final Duration timeout;
 
@@ -23,22 +15,13 @@ class AndroidWasmChannel {
     this.timeout = const Duration(seconds: 30),
   });
 
-  Future<Map<String, Object?>?> call(
+  Future<Result<Map<String, Object?>?, AppFailure>> call(
     String method,
     Map<String, Object?> args,
-  ) =>
-      PlatformWasmEnvelope(
-        invoke: invoke,
-        timeout: timeout,
-        onTyped: AndroidWasmException.new,
-        mapNativeError: _mapNativeError,
-        isTypedError: (error) => error is AndroidWasmException,
-      ).call(method, args);
-
-  static Exception _mapNativeError(String code, String message) =>
-      AndroidWasmException(
-        code,
-        message,
-        recoverable: recoverableCodes.contains(code),
-      );
+    ZfaContext context,
+  ) => PlatformWasmEnvelope(
+    invoke: invoke,
+    timeout: timeout,
+    mapNativeError: mapAndroidWasmFailure,
+  ).call(method, args, context);
 }

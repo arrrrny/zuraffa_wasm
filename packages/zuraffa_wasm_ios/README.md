@@ -10,21 +10,24 @@ native code in this repo. The consuming app (or a native shell) supplies
 the `ChannelInvoke` seam:
 
 ```dart
-import 'package:zuraffa/zuraffa.dart';
+import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_wasm/zuraffa_wasm.dart';
 import 'package:zuraffa_wasm_ios/zuraffa_wasm_ios.dart';
 
-void register() {
-  registerIosWasmDependencies(
-    GetIt.instance,
+void main() {
+  final context = ZfaContext.root();
+  final port = IosWasmPort(
     channel: IosWasmChannel(
       invoke: (method, args) => nativeBridge.call(method, args),
     ),
   );
+  final module = WasmModule(port: port);
+  // await module.start(context);
 }
 ```
 
-Without an injected channel every call surfaces the typed
-`channel_not_wired` failure instead of hanging.
+The port and channel are constructor-injected; without a wired port the
+module surfaces the typed `port_not_wired` failure instead of hanging.
 
 ## Develop
 
