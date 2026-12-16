@@ -22,11 +22,21 @@ of the zuraffa-native package family (EPIC #214).
 
 | Package | Description |
 | --- | --- |
-| [`packages/zuraffa_wasm`](packages/zuraffa_wasm/) | App-facing package: `WasmPort`, `WasmService`, typed failures + DI registration |
-| [`packages/zuraffa_wasm_platform`](packages/zuraffa_wasm_platform/) | Shared channel-envelope core over an injected platform channel |
+| [`packages/zuraffa_wasm`](packages/zuraffa_wasm/) | App-facing package: `WasmModule`, `WasmService`, platform selection, API golden |
+| [`packages/zuraffa_wasm_platform_interface`](packages/zuraffa_wasm_platform_interface/) | Platform contract (`ZuraffaWasmPlatform`), channel envelope with mid-flight cancellation, real isolate-isolated WASM runtime |
 | [`packages/zuraffa_wasm_android`](packages/zuraffa_wasm_android/) | Android adapter (typed taxonomy over the injected channel) |
 | [`packages/zuraffa_wasm_ios`](packages/zuraffa_wasm_ios/) | iOS adapter (typed taxonomy over the injected channel) |
 | [`packages/zuraffa_wasm_macos`](packages/zuraffa_wasm_macos/) | macOS adapter (typed taxonomy over the injected channel) |
+
+The repository is one Dart pub workspace: `dart pub get` at the root resolves
+every member together (no path overrides), and every package shares the
+lockstep `8.0.0-dev.*` version.
+
+```sh
+dart pub get
+dart test -j 2 packages     # the workspace suite (concurrency capped at 2)
+dart analyze --fatal-infos
+```
 
 Publish from each package directory (`packages/<name>`); the federated
 siblings depend on each other via hosted dependencies — see

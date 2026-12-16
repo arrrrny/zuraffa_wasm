@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The mutation gate's scope: the hand-written platform contract and the
+     channel envelope, the two files whose logic a mutant could silently
+     invert. The interpreter is excluded on purpose: its state machine is
+     covered by the runtime tests but is too wide for a 100% mutant gate in
+     one task; it is tracked as follow-up work in the PR. -->
+<mutations version="1.2">
+  <files>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_platform.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/platform_wasm_envelope.dart</file>
+  </files>
+  <commands>
+    <command group="test">dart test -j 2 packages/zuraffa_wasm_platform_interface</command>
+  </commands>
+  <exclude>
+    <!-- Equivalent mutant: the typedef's positional parameter names are
+         documentation only (call sites pass positionally), so swapping
+         `code` and `message` cannot change behavior. -->
+    <regex pattern="typedef PlatformErrorMapper = AppFailure\? Function\(String code, String message\);"/>
+  </exclude>
+</mutations>

@@ -4,13 +4,10 @@
 /// `WasmModule` composition unit, typed failures, and value codecs.
 /// Platform adapters implement the port over an injected platform
 /// channel — the shared envelope machinery lives in
-/// `zuraffa_wasm_platform`.
+/// `zuraffa_wasm_platform_interface`.
 library;
 
-export 'src/compiled_wasm_module.dart';
-export 'src/wasm_exception.dart';
+export 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
+
 export 'src/wasm_module.dart';
-export 'src/wasm_port.dart';
-export 'src/wasm_port_support.dart';
 export 'src/wasm_service.dart';
-export 'src/wasm_value.dart';

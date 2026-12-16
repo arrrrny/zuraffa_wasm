@@ -1,0 +1,20 @@
+name: zuraffa_wasm_workspace
+description: >-
+  WebAssembly for the Zuraffa ecosystem: a pure-Dart port over an injected
+  platform channel with federated android, ios, and macos adapters.
+publish_to: none
+version: 8.0.0-dev.41
+environment:
+  sdk: ^3.14.0
+workspace:
+  - packages/zuraffa_wasm
+  - packages/zuraffa_wasm_platform_interface
+  - packages/zuraffa_wasm_android
+  - packages/zuraffa_wasm_ios
+  - packages/zuraffa_wasm_macos
+dev_dependencies:
+  hooksman: ^3.3.0
+  mutation_test: ^1.8.1
+  sip_cli: ^0.20.0
+  zuraffa_ci: ^1.0.0
+  zuraffa_mutation_gate: ^0.11.1

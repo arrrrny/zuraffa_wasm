@@ -1,0 +1,12 @@
+import 'package:hooksman/hooksman.dart';
+
+Hook main() {
+  return PrePushHook(
+    tasks: [
+      ShellTask.always(
+        name: 'Full workspace suite',
+        commands: (_) => ['dart test -j 2 packages'],
+      ),
+    ],
+  );
+}

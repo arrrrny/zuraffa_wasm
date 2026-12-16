@@ -1,5 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_wasm_platform/zuraffa_wasm_platform.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
 /// The iOS taxonomy: delegates to the shared
 /// [defaultWasmFailure] mapping so the federated adapters cannot drift

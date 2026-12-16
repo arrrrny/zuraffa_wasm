@@ -1,0 +1,11 @@
+# Public API surface of package:zuraffa_wasm_platform_interface. One export per line.
+src/compiled_wasm_module.dart
+src/isolate_compute_pool.dart
+src/platform_wasm_envelope.dart
+src/wasm_engine.dart
+src/wasm_exception.dart
+src/wasm_isolate_runtime.dart
+src/wasm_port.dart
+src/wasm_platform.dart
+src/wasm_port_support.dart
+src/wasm_value.dart

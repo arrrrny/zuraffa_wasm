@@ -1,0 +1,25 @@
+import 'package:hooksman/hooksman.dart';
+
+Hook main() {
+  return PreCommitHook(
+    tasks: [
+      ShellTask(
+        name: 'Format & analyze',
+        include: [Glob('**.dart')],
+        exclude: [
+          Glob('**.g.dart'),
+          Glob('**.zorphy.dart'),
+          Glob('**.zfa.dart'),
+        ],
+        commands: (filePaths) => [
+          'dart format ${filePaths.join(' ')}',
+          'dart analyze --fatal-infos ${filePaths.join(' ')}',
+        ],
+      ),
+      ShellTask.always(
+        name: 'API golden',
+        commands: (_) => ['dart run tool/api_summary.dart --check'],
+      ),
+    ],
+  );
+}

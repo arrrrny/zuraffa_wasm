@@ -1,0 +1,4 @@
+# Public API surface of package:zuraffa_wasm_ios. One export per line.
+src/ios_wasm_channel.dart
+src/ios_wasm_failure.dart
+src/ios_wasm_port.dart

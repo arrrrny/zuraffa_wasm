@@ -1,0 +1,4 @@
+# Public API surface of package:zuraffa_wasm_macos. One export per line.
+src/macos_wasm_channel.dart
+src/macos_wasm_failure.dart
+src/macos_wasm_port.dart

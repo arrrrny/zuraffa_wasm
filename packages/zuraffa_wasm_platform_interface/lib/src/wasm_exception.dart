@@ -4,11 +4,7 @@ class WasmException implements Exception {
   final String message;
   final bool recoverable;
 
-  const WasmException(
-    this.code,
-    this.message, {
-    required this.recoverable,
-  });
+  const WasmException(this.code, this.message, {required this.recoverable});
 
   @override
   String toString() =>

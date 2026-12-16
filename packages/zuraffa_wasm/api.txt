@@ -1,0 +1,4 @@
+# Public API surface of package:zuraffa_wasm. One export per line.
+# The barrel also re-exports package:zuraffa_wasm_platform_interface.
+src/wasm_module.dart
+src/wasm_service.dart

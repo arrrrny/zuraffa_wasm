@@ -2,7 +2,7 @@
 
 iOS adapter for the [zuraffa_wasm](https://github.com/arrrrny/zuraffa_wasm) federated monorepo:
 the Wasm port over an injected platform channel, with the shared
-envelope machinery from `zuraffa_wasm_platform` and a typed failure taxonomy
+envelope machinery from `zuraffa_wasm_platform_interface` and a typed failure taxonomy
 as pure data.
 
 The channel transport is injected — no Flutter plugin boilerplate, no

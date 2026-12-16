@@ -1,22 +1,30 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
-import 'wasm_port.dart';
 import 'wasm_service.dart';
 
 /// The `zuraffa_wasm` composition module: a [ZfaModule] that owns the wasm
 /// capability and exposes the [WasmService] over a constructor-injected
 /// [WasmPort].
 ///
-/// It is a descriptor, not a service locator: the port (and through it the
-/// platform adapter) is injected by the app composition, never resolved from
-/// a global container.
-class WasmModule implements ZfaModule {
-  /// The injected capability port.
-  final WasmPort port;
+/// It is a descriptor, not a service locator: when a port is injected (tests,
+/// app composition) that port is used; otherwise [start] falls back to
+/// [ZuraffaWasmPlatform.instance] (the isolate runtime unless the app
+/// registered an OS adapter itself), never a global container of its own.
+class WasmModule extends ZfaModule {
+  /// The injected capability port, or `null` to use the registered platform.
+  final WasmPort? port;
 
   WasmService? _service;
 
-  WasmModule({this.port = const UnwiredWasmPort()});
+  /// The platform [start] bound the service to, owned by this module.
+  ///
+  /// Only set when [start] resolved the platform itself (no injected [port]);
+  /// [stop] disposes exactly this instance, never whatever occupies the slot
+  /// at teardown time.
+  ZuraffaWasmPlatform? _startedPlatform;
+
+  WasmModule({this.port});
 
   /// The service this module started, or `null` before [start].
   WasmService? get service => _service;
@@ -37,7 +45,11 @@ class WasmModule implements ZfaModule {
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    _service ??= WasmService(port: port);
+    if (_service == null) {
+      final platform = port == null ? ZuraffaWasmPlatform.instance : null;
+      _startedPlatform = platform;
+      _service = WasmService(port: port ?? platform!);
+    }
     return const Ok<void, AppFailure>(null);
   }
 
@@ -45,14 +57,23 @@ class WasmModule implements ZfaModule {
   Future<void> stop() async {
     final service = _service;
     _service = null;
-    if (service == null) return;
-    final context = ZfaContext.root();
-    for (final id in service.compiledModules.toList()) {
-      try {
-        await service.unload(id: id, context: context);
-      } catch (_) {
-        // Teardown is best-effort: a failing native unload must not abort it.
+    if (service != null) {
+      final context = ZfaContext.root().withoutCancellation();
+      for (final id in service.compiledModules.toList()) {
+        try {
+          await service.unload(id: id, context: context);
+        } catch (_) {
+          // Teardown is best-effort: a failing native unload must not abort it.
+        }
       }
+    }
+    // Only the platform this module actually started on is disposed, and
+    // only if it resolved one: an injected port does not own the shared slot,
+    // and a later adapter registration is not this module's to tear down.
+    final platform = _startedPlatform;
+    _startedPlatform = null;
+    if (platform != null) {
+      await platform.dispose();
     }
   }
 }

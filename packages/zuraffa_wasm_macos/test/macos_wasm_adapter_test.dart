@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_wasm/zuraffa_wasm.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 import 'package:zuraffa_wasm_macos/zuraffa_wasm_macos.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
   group('MacosWasmAdapter', () {
     test('isSupported decodes the native payload', () async {
       final channel = MacosWasmChannel(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
       final port = MacosWasmPort(channel: channel);
 
@@ -40,7 +40,7 @@ void main() {
 
     test('native error payloads surface as typed failures', () async {
       final channel = MacosWasmChannel(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'error': {'code': 'not_supported', 'message': 'no wasm engine'},
         },
       );
@@ -53,7 +53,7 @@ void main() {
 
     test('timeout surfaces as the typed timeout', () async {
       final channel = MacosWasmChannel(
-        invoke: (_, __) => Completer<Map<String, Object?>>().future,
+        invoke: (_, _) => Completer<Map<String, Object?>>().future,
         timeout: const Duration(milliseconds: 20),
       );
 
@@ -64,7 +64,7 @@ void main() {
 
     test('a transport error surfaces as a typed channel failure', () async {
       final channel = MacosWasmChannel(
-        invoke: (_, __) => throw StateError('boom'),
+        invoke: (_, _) => throw StateError('boom'),
       );
 
       final result = await channel.call('isSupported', const {}, context);
@@ -78,12 +78,25 @@ void main() {
       cancellation.cancel();
       final cancelled = ZfaContext.root(cancellation: cancellation);
       final channel = MacosWasmChannel(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
 
       final result = await channel.call('isSupported', const {}, cancelled);
 
       expect(result.errorOrNull, isA<CancelledFailure>());
+    });
+
+    test('registerWith installs the adapter only when a channel is bound', () {
+      final previous = ZuraffaWasmPlatform.instance;
+      addTearDown(() => ZuraffaWasmPlatform.instance = previous);
+
+      MacosWasmPort.registerWith();
+      expect(ZuraffaWasmPlatform.instance, isA<IsolateWasmPlatform>());
+
+      MacosWasmPort.registerWith(
+        channel: MacosWasmChannel(invoke: (_, _) async => {'supported': true}),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<MacosWasmPort>());
     });
   });
 }
