@@ -1,7 +1,6 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
-import 'wasm_platform_selection.dart';
 import 'wasm_service.dart';
 
 /// The `zuraffa_wasm` composition module: a [ZfaModule] that owns the wasm
@@ -9,14 +8,21 @@ import 'wasm_service.dart';
 /// [WasmPort].
 ///
 /// It is a descriptor, not a service locator: when a port is injected (tests,
-/// app composition) that port is used; otherwise [start] registers the OS
-/// adapter and falls back to [ZuraffaWasmPlatform.instance], never a global
-/// container of its own.
+/// app composition) that port is used; otherwise [start] falls back to
+/// [ZuraffaWasmPlatform.instance] (the isolate runtime unless the app
+/// registered an OS adapter itself), never a global container of its own.
 class WasmModule extends ZfaModule {
   /// The injected capability port, or `null` to use the registered platform.
   final WasmPort? port;
 
   WasmService? _service;
+
+  /// The platform [start] bound the service to, owned by this module.
+  ///
+  /// Only set when [start] resolved the platform itself (no injected [port]);
+  /// [stop] disposes exactly this instance, never whatever occupies the slot
+  /// at teardown time.
+  ZuraffaWasmPlatform? _startedPlatform;
 
   WasmModule({this.port});
 
@@ -39,8 +45,11 @@ class WasmModule extends ZfaModule {
   Future<Result<void, AppFailure>> start(ZfaContext context) async {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    registerWasmPlatform();
-    _service ??= WasmService(port: port ?? ZuraffaWasmPlatform.instance);
+    if (_service == null) {
+      final platform = port == null ? ZuraffaWasmPlatform.instance : null;
+      _startedPlatform = platform;
+      _service = WasmService(port: port ?? platform!);
+    }
     return const Ok<void, AppFailure>(null);
   }
 
@@ -58,10 +67,13 @@ class WasmModule extends ZfaModule {
         }
       }
     }
-    // Only the platform the module actually used is disposed; an injected
-    // port does not own the shared platform slot.
-    if (port == null) {
-      await ZuraffaWasmPlatform.instance.dispose();
+    // Only the platform this module actually started on is disposed, and
+    // only if it resolved one: an injected port does not own the shared slot,
+    // and a later adapter registration is not this module's to tear down.
+    final platform = _startedPlatform;
+    _startedPlatform = null;
+    if (platform != null) {
+      await platform.dispose();
     }
   }
 }

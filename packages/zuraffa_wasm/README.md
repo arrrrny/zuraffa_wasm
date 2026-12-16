@@ -26,9 +26,11 @@ await module.stop();
 
 `WasmModule` is a `ZfaModule`: it is a descriptor, not a service locator.
 The port is constructor-injected by the app composition; when it is omitted,
-`start` registers the OS adapter and falls back to
-`ZuraffaWasmPlatform.instance` — the isolate-isolated pure-Dart runtime by
-default, so every host executes real WASM.
+`start` falls back to `ZuraffaWasmPlatform.instance` — the isolate-isolated
+pure-Dart runtime by default, so every host executes real WASM. OS adapters
+are registered by the app (inject the adapter's port, or call its
+`registerWith(channel: …)` itself): there is no OS auto-selection, because a
+native channel can only come from the app.
 
 ## Develop
 

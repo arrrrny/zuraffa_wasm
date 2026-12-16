@@ -342,6 +342,21 @@ class WasmEngine {
         );
       }
     }
+    for (var i = 0; i < _codes.length; i++) {
+      final localCount =
+          _types[_functionTypes[i]].params.length + _codes[i].localTypes.length;
+      for (final instruction in _codes[i].instructions) {
+        if ((instruction.op == 0x20 ||
+                instruction.op == 0x21 ||
+                instruction.op == 0x22) &&
+            instruction.arg! >= localCount) {
+          throw const WasmEngineException(
+            'wasm_invalid_module',
+            'A local index is out of range.',
+          );
+        }
+      }
+    }
   }
 
   void _parseTypes(_Reader reader) {
@@ -888,7 +903,7 @@ class WasmEngine {
                 'Integer division by zero.',
               );
             }
-            result = left % right;
+            result = left.remainder(right);
           case 0x70:
             if (right == 0) {
               throw const WasmEngineException(

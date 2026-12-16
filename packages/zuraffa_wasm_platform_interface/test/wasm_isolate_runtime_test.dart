@@ -76,6 +76,26 @@ void main() {
     ),
   ]);
 
+  Uint8List i32RemModule() => moduleOf([
+    WasmFunction(
+      export: 'rem',
+      params: [WasmType.i32, WasmType.i32],
+      results: [WasmType.i32],
+      // local.get 0; local.get 1; i32.rem_s
+      body: [0x20, 0x00, 0x20, 0x01, 0x6F],
+    ),
+  ]);
+
+  Uint8List badLocalModule() => moduleOf([
+    WasmFunction(
+      export: 'bad',
+      params: const [],
+      results: const [],
+      // local.get 3 with no params and no declared locals; drop
+      body: [0x20, 0x03, 0x1A],
+    ),
+  ]);
+
   Uint8List spinForeverModule() => moduleOf([
     WasmFunction(
       export: 'spin',
@@ -140,6 +160,28 @@ void main() {
 
       expect(result.errorOrNull, isA<UnexpectedFailure>());
       expect(result.errorOrNull?.code, 'wasm_trap');
+    });
+
+    test('i32.rem_s keeps the sign of the dividend', () async {
+      final negativeDividend = await execute(
+        i32RemModule(),
+        'rem',
+        args: const [WasmI32(-5), WasmI32(3)],
+      );
+      expect((negativeDividend.valueOrNull!.single as WasmI32).value, -2);
+
+      final negativeDivisor = await execute(
+        i32RemModule(),
+        'rem',
+        args: const [WasmI32(5), WasmI32(-3)],
+      );
+      expect((negativeDivisor.valueOrNull!.single as WasmI32).value, 2);
+    });
+
+    test('an out-of-range local index is a typed module failure', () async {
+      final result = await execute(badLocalModule(), 'bad');
+
+      expect(result.errorOrNull?.code, 'wasm_invalid_module');
     });
 
     test('an unknown export surfaces as a typed failure', () async {

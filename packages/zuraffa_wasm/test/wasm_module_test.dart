@@ -52,4 +52,39 @@ void main() {
     expect(fake.invocations, contains('unload:demo'));
     expect(module.service, isNull);
   });
+
+  test('stop before start leaves the platform slot alone', () async {
+    final fake = FakeZuraffaWasmPlatform();
+    final previous = ZuraffaWasmPlatform.instance;
+    ZuraffaWasmPlatform.instance = fake;
+    try {
+      await WasmModule().stop();
+
+      expect(fake.disposeCount, 0);
+    } finally {
+      ZuraffaWasmPlatform.instance = previous;
+    }
+  });
+
+  test(
+    'stop disposes the started platform, not a later registration',
+    () async {
+      final started = FakeZuraffaWasmPlatform();
+      final later = FakeZuraffaWasmPlatform();
+      final previous = ZuraffaWasmPlatform.instance;
+      ZuraffaWasmPlatform.instance = started;
+      try {
+        final module = WasmModule();
+        await module.start(context);
+        ZuraffaWasmPlatform.instance = later;
+
+        await module.stop();
+
+        expect(started.disposeCount, 1);
+        expect(later.disposeCount, 0);
+      } finally {
+        ZuraffaWasmPlatform.instance = previous;
+      }
+    },
+  );
 }
