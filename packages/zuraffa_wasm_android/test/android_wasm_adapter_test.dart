@@ -103,5 +103,20 @@ void main() {
 
       expect(result.errorOrNull, isA<CancelledFailure>());
     });
+
+    test('registerWith installs the adapter only when a channel is bound', () {
+      final previous = ZuraffaWasmPlatform.instance;
+      addTearDown(() => ZuraffaWasmPlatform.instance = previous);
+
+      AndroidWasmPort.registerWith();
+      expect(ZuraffaWasmPlatform.instance, isA<IsolateWasmPlatform>());
+
+      AndroidWasmPort.registerWith(
+        channel: AndroidWasmChannel(
+          invoke: (_, _) async => {'supported': true},
+        ),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<AndroidWasmPort>());
+    });
   });
 }

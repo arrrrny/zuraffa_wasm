@@ -22,4 +22,20 @@ void main() {
 
     expect(ZuraffaWasmPlatform.instance, same(fake));
   });
+
+  test('the instance setter rejects an implementation without the token', () {
+    final previous = ZuraffaWasmPlatform.instance;
+    addTearDown(() => ZuraffaWasmPlatform.instance = previous);
+
+    expect(
+      () => ZuraffaWasmPlatform.instance = _Impostor(),
+      throwsA(isA<AssertionError>()),
+    );
+  });
+}
+
+/// Implements the contract without extending it, so it carries no token.
+class _Impostor implements ZuraffaWasmPlatform {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

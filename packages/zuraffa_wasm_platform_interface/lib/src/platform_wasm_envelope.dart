@@ -73,7 +73,7 @@ class PlatformWasmEnvelope {
     var deadlineBound = false;
     if (deadline != null) {
       final untilDeadline = deadline.difference(now);
-      if (!(untilDeadline <= remaining)) {
+      if (untilDeadline <= remaining) {
         remaining = untilDeadline;
         deadlineBound = true;
       }

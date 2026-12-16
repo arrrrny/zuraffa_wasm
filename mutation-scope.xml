@@ -12,4 +12,10 @@
   <commands>
     <command group="test">dart test -j 2 packages/zuraffa_wasm_platform_interface</command>
   </commands>
+  <exclude>
+    <!-- Equivalent mutant: the typedef's positional parameter names are
+         documentation only (call sites pass positionally), so swapping
+         `code` and `message` cannot change behavior. -->
+    <regex pattern="typedef PlatformErrorMapper = AppFailure\? Function\(String code, String message\);"/>
+  </exclude>
 </mutations>

@@ -85,5 +85,18 @@ void main() {
 
       expect(result.errorOrNull, isA<CancelledFailure>());
     });
+
+    test('registerWith installs the adapter only when a channel is bound', () {
+      final previous = ZuraffaWasmPlatform.instance;
+      addTearDown(() => ZuraffaWasmPlatform.instance = previous);
+
+      MacosWasmPort.registerWith();
+      expect(ZuraffaWasmPlatform.instance, isA<IsolateWasmPlatform>());
+
+      MacosWasmPort.registerWith(
+        channel: MacosWasmChannel(invoke: (_, _) async => {'supported': true}),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<MacosWasmPort>());
+    });
   });
 }
