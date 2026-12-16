@@ -1,5 +1,18 @@
 # Changelog
 
+## 8.0.0-dev.41
+
+- Adopt the federated plugin workspace blueprint (`zuraffa_codegen#751`): one
+  root Dart pub workspace, a `zuraffa_wasm_platform_interface` member, lockstep
+  `8.0.0-dev.41` versions and no committed `dependency_overrides`.
+- Add a real isolate-isolated WASM runtime (`WasmIsolateRuntime` + the
+  `WasmEngine` numeric interpreter) with mid-flight `ZfaContext` cancellation:
+  a cancel or an elapsed deadline kills the running isolate.
+- Harden the channel envelope: cancellation and the context deadline are raced
+  against the in-flight platform call, not only checked before it.
+- Upgrade to `lints ^6.1.0`, add `api.txt` goldens, `mutation-scope.xml`,
+  SIP/hooksman automation and launch CI.
+
 ## 0.1.0
 
 - Initial federated scaffold for `zuraffa_wasm` (EPIC #214 migration): the

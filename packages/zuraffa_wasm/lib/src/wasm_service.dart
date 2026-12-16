@@ -2,9 +2,7 @@ import 'dart:typed_data';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
 
-import 'compiled_wasm_module.dart';
-import 'wasm_port.dart';
-import 'wasm_value.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
 /// Facade over the [WasmPort]: owns the compiled-module registry
 /// and turns lifecycle mistakes (double compile, call-before-compile)

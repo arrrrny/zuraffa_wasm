@@ -134,9 +134,8 @@ void main() {
 
     test('a wired port binds the service to it', () async {
       expect(
-        (await WasmService(
-          port: _RecordingPort(),
-        ).supported(context)).valueOrNull,
+        (await WasmService(port: _RecordingPort()).supported(context))
+            .valueOrNull,
         isTrue,
       );
     });

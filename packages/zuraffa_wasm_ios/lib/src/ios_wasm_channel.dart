@@ -1,5 +1,5 @@
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_wasm_platform/zuraffa_wasm_platform.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
 import 'ios_wasm_failure.dart';
 

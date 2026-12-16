@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_wasm/zuraffa_wasm.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 import 'package:zuraffa_wasm_android/zuraffa_wasm_android.dart';
 
 void main() {
@@ -13,7 +13,7 @@ void main() {
   group('AndroidWasmAdapter', () {
     test('isSupported decodes the native payload', () async {
       final channel = AndroidWasmChannel(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
       final port = AndroidWasmPort(channel: channel);
 
@@ -40,7 +40,7 @@ void main() {
 
     test('a malformed i64 payload surfaces as a typed failure', () async {
       final channel = AndroidWasmChannel(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'values': ['abc'],
         },
       );
@@ -58,7 +58,7 @@ void main() {
 
     test('native error payloads surface as typed failures', () async {
       final channel = AndroidWasmChannel(
-        invoke: (_, __) async => {
+        invoke: (_, _) async => {
           'error': {'code': 'not_supported', 'message': 'no wasm engine'},
         },
       );
@@ -71,7 +71,7 @@ void main() {
 
     test('timeout surfaces as the typed timeout', () async {
       final channel = AndroidWasmChannel(
-        invoke: (_, __) => Completer<Map<String, Object?>>().future,
+        invoke: (_, _) => Completer<Map<String, Object?>>().future,
         timeout: const Duration(milliseconds: 20),
       );
 
@@ -82,7 +82,7 @@ void main() {
 
     test('a transport error surfaces as a typed channel failure', () async {
       final channel = AndroidWasmChannel(
-        invoke: (_, __) => throw StateError('boom'),
+        invoke: (_, _) => throw StateError('boom'),
       );
 
       final result = await channel.call('isSupported', const {}, context);
@@ -96,7 +96,7 @@ void main() {
       cancellation.cancel();
       final cancelled = ZfaContext.root(cancellation: cancellation);
       final channel = AndroidWasmChannel(
-        invoke: (_, __) async => {'supported': true},
+        invoke: (_, _) async => {'supported': true},
       );
 
       final result = await channel.call('isSupported', const {}, cancelled);

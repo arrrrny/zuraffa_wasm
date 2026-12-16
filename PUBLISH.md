@@ -8,7 +8,7 @@
 - **Packages** (in publish order — the app package first; the platform core
   and the federated adapters declare their in-family dependencies hosted):
 1. `zuraffa_wasm`
-2. `zuraffa_wasm_platform`
+2. `zuraffa_wasm_platform_interface`
 3. `zuraffa_wasm_android`
 4. `zuraffa_wasm_ios`
 5. `zuraffa_wasm_macos`
@@ -19,7 +19,7 @@
 - **Pre-publish**: `./scripts/prepare_for_publish.sh <version>` — creates `publish-<version>` branch, bumps all package versions + in-family constraints, propagates the root CHANGELOG entry into each package, commits
 - **Publish**: `./scripts/publish.sh` — dry-run + publish per package in order, waits for pub.dev propagation (needs flutter/dart on PATH)
 - **Post-publish**: `./scripts/push_to_master.sh -f` — merges the publish branch to master, tags, pushes, deletes the branch
-- **Restore dev**: not needed — `dependency_overrides` are stripped by pub on publish; nothing to convert back
+- **Restore dev**: not needed — the workspace resolves every member locally, so no `dependency_overrides` exist to restore
 
 ## Workflow
 
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- `zikzak`-style sibling path overrides never need converting: pub ignores `dependency_overrides` when publishing.
+- The workspace is the dev setup: `dart pub get` at the root resolves all members, and a published package only ever sees the hosted constraints.
 - Sibling packages fail `dart pub publish --dry-run` until their hosted in-family dependencies exist on pub.dev — publish in order and each dry-run goes green in turn.

@@ -12,8 +12,8 @@ if [ "$#" -eq 0 ]; then
 else
     VERSION=$1
 fi
-if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo -e "${RED}Version must be semver (X.Y.Z)${NC}"; exit 1
+if ! [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+    echo -e "${RED}Version must be semver (X.Y.Z or X.Y.Z-dev.N)${NC}"; exit 1
 fi
 BRANCH="publish-$VERSION"
 ROOT_DIR="$(pwd)"
@@ -24,11 +24,11 @@ git checkout -b "$BRANCH" 2>/dev/null || { echo -e "${RED}Branch $BRANCH already
 echo -e "${GREEN}Created branch $BRANCH${NC}"
 
 # Bump every package version and align in-family constraints to ^VERSION.
-for pkg in "zuraffa_wasm" "zuraffa_wasm_platform" "zuraffa_wasm_android" "zuraffa_wasm_ios" "zuraffa_wasm_macos"; do
+for pkg in "zuraffa_wasm" "zuraffa_wasm_platform_interface" "zuraffa_wasm_android" "zuraffa_wasm_ios" "zuraffa_wasm_macos"; do
     pubspec="packages/$pkg/pubspec.yaml"
     sed -i '' -E "s/^version: .*/version: $VERSION/" "$pubspec"
     sed -i '' -E "/^( *zuraffa_wasm: \^)/s|.*|  zuraffa_wasm: ^$VERSION|" "$pubspec"
-    sed -i '' -E "/^( *zuraffa_wasm_platform: \^)/s|.*|  zuraffa_wasm_platform: ^$VERSION|" "$pubspec"
+    sed -i '' -E "/^( *zuraffa_wasm_platform_interface: \^)/s|.*|  zuraffa_wasm_platform_interface: ^$VERSION|" "$pubspec"
     echo -e "${BLUE}$pkg -> $VERSION (in-family deps ^$VERSION)${NC}"
 done
 
@@ -43,7 +43,7 @@ if [ -z "$ENTRY" ]; then
 
 - $LAST_SUBJECT"
 fi
-for pkg in "zuraffa_wasm" "zuraffa_wasm_platform" "zuraffa_wasm_android" "zuraffa_wasm_ios" "zuraffa_wasm_macos"; do
+for pkg in "zuraffa_wasm" "zuraffa_wasm_platform_interface" "zuraffa_wasm_android" "zuraffa_wasm_ios" "zuraffa_wasm_macos"; do
     f="packages/$pkg/CHANGELOG.md"
     grep -q "^## $VERSION" "$f" && continue
     printf '%s\n\n' "$ENTRY" | cat - "$f" > "$f.tmp" && mv "$f.tmp" "$f"

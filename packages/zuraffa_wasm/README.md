@@ -25,8 +25,10 @@ await module.stop();
 ```
 
 `WasmModule` is a `ZfaModule`: it is a descriptor, not a service locator.
-The port is constructor-injected by the app composition. Without a wired
-port every call surfaces the typed `port_not_wired` failure.
+The port is constructor-injected by the app composition; when it is omitted,
+`start` registers the OS adapter and falls back to
+`ZuraffaWasmPlatform.instance` — the isolate-isolated pure-Dart runtime by
+default, so every host executes real WASM.
 
 ## Develop
 

@@ -1,16 +1,29 @@
 import 'dart:typed_data';
 
 import 'package:zuraffa_core/zuraffa_core.dart';
-import 'package:zuraffa_wasm/zuraffa_wasm.dart';
+import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
 import 'macos_wasm_channel.dart';
 
-/// macOS [WasmPort] over the typed
-/// [MacosWasmChannel].
-class MacosWasmPort implements WasmPort {
+/// macOS [WasmPort] over the typed [MacosWasmChannel].
+///
+/// It is also the macOS implementation of [ZuraffaWasmPlatform]:
+/// [registerWith] installs it into the platform slot. The channel stays
+/// injected because this package is pure Dart — there is no Flutter engine
+/// here to build a MethodChannel from.
+class MacosWasmPort extends ZuraffaWasmPlatform {
   final MacosWasmChannel channel;
 
-  const MacosWasmPort({required this.channel});
+  MacosWasmPort({required this.channel});
+
+  /// Installs the macOS adapter as the platform implementation.
+  ///
+  /// Without a [channel] there is nothing native to call, so the call is a
+  /// no-op and the default isolate implementation stays installed.
+  static void registerWith({MacosWasmChannel? channel}) {
+    if (channel == null) return;
+    ZuraffaWasmPlatform.instance = MacosWasmPort(channel: channel);
+  }
 
   @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
@@ -60,4 +73,7 @@ class MacosWasmPort implements WasmPort {
     final result = await channel.call('unload', {'id': id}, context);
     return unloadWasmModule(result);
   }
+
+  @override
+  Future<void> dispose() async {}
 }

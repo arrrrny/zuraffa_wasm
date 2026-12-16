@@ -4,18 +4,21 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 
 /// The injected transport seam (moved from the adapters): the consuming
 /// app (or native shell) supplies the actual channel call.
-typedef ChannelInvoke =
-    FutureOr<Object?> Function(String method, Map<String, Object?> args);
+typedef ChannelInvoke = FutureOr<Object?> Function(
+  String method,
+  Map<String, Object?> args,
+);
 
 /// The adapter's taxonomy hook: map a native code to its typed failure, or
 /// return null to fall through to the core default.
 typedef PlatformErrorMapper = AppFailure? Function(String code, String message);
 
-/// Sentinel for the envelope's own timeout: thrown by the `onTimeout`
-/// callback and converted to a typed `timeout` failure — never observable
-/// outside [call].
-class _EnvelopeTimeout implements Exception {
-  const _EnvelopeTimeout();
+/// Internal race result: the context (cancel or deadline) won before the
+/// transport answered. Carries the typed failure to return.
+class _EnvelopeAbort implements Exception {
+  const _EnvelopeAbort(this.failure);
+
+  final AppFailure failure;
 }
 
 /// The core default taxonomy for a native platform code: every transport or
@@ -61,23 +64,66 @@ class PlatformWasmEnvelope {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
 
+    // The effective budget is the tightest of the envelope timeout and the
+    // context's deadline. The deadline is read off the context's clock; the
+    // wait itself is a real timer.
+    final now = context.clock.now;
+    final deadline = context.deadline;
+    var remaining = timeout;
+    var deadlineBound = false;
+    if (deadline != null) {
+      final untilDeadline = deadline.difference(now);
+      if (!(untilDeadline <= remaining)) {
+        remaining = untilDeadline;
+        deadlineBound = true;
+      }
+    }
+    if (remaining <= Duration.zero) {
+      return Err(_timeoutFailure(method, deadlineBound: deadlineBound));
+    }
+
+    // One abort signal, completed by whichever of the timer or the
+    // cancellation token fires first. Cancellation is cooperative: the
+    // token's `onCancel` future is the checkpoint, so a token cancelled
+    // mid-flight wins the race instead of being noticed only before the call.
+    final abortSignal = Completer<AppFailure>();
+    final timer = Timer(remaining, () {
+      if (!abortSignal.isCompleted) {
+        abortSignal.complete(
+          _timeoutFailure(method, deadlineBound: deadlineBound),
+        );
+      }
+    });
+    unawaited(
+      context.cancellation.onCancel.then((_) {
+        if (!abortSignal.isCompleted) {
+          final reason = context.cancellation.reason;
+          abortSignal.complete(
+            AppFailure.cancelled(
+              message: reason?.toString() ?? 'Operation cancelled',
+            ),
+          );
+        }
+      }),
+    );
+
     Object? raw;
     try {
-      raw = await Future.sync(
-        () => invoke(method, args),
-      ).timeout(timeout, onTimeout: () => throw const _EnvelopeTimeout());
-    } on _EnvelopeTimeout {
-      return Err(
-        _native(
-          'timeout',
-          'The platform call "$method" exceeded the timeout window.',
+      raw = await Future.any<Object?>([
+        Future.sync(() => invoke(method, args)),
+        abortSignal.future.then<Object?>(
+          (failure) => throw _EnvelopeAbort(failure),
         ),
-      );
+      ]);
+    } on _EnvelopeAbort catch (abort) {
+      return Err(abort.failure);
     } catch (error) {
       if (error is AppFailure) return Err(error);
       return Err(
         _native('channel_error', 'The platform call "$method" failed: $error'),
       );
+    } finally {
+      timer.cancel();
     }
 
     if (raw == null) return const Ok(null);
@@ -103,6 +149,18 @@ class PlatformWasmEnvelope {
     }
     return Ok(result);
   }
+
+  /// The typed timeout for [method], naming which bound elapsed so a caller
+  /// can tell the envelope's window from the context's deadline.
+  AppFailure _timeoutFailure(
+    String method, {
+    required bool deadlineBound,
+  }) => AppFailure.timeout(
+    message: deadlineBound
+        ? 'The platform call "$method" was aborted: the context deadline elapsed.'
+        : 'The platform call "$method" exceeded the timeout window.',
+    code: 'timeout',
+  );
 
   /// Evaluates the adapter's taxonomy hook, falling back to the core
   /// default for unmapped codes.

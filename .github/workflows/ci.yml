@@ -1,0 +1,40 @@
+name: CI
+
+# The workspace is pure Dart (no Flutter, no native plugin code), so one
+# Ubuntu job runs the whole gate. Actions are SHA-pinned, the token is
+# read-only, and a superseded run is cancelled instead of paying for both.
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace:
+    name: Workspace gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: stable
+      - name: Resolve
+        run: dart pub get
+      - name: Format
+        run: dart format --set-exit-if-changed .
+      - name: Analyze
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test -j 2 packages
+      - name: Manifest
+        run: dart run zuraffa_ci:zci manifest-check --profile ecosystem-dart
+      - name: Mutation gate
+        run: dart run zuraffa_mutation_gate:zmutation_gate --config mutation-scope.xml
+      - name: API golden
+        run: dart run tool/api_summary.dart --check
