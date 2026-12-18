@@ -3,7 +3,7 @@ name: zuraffa_wasm_android
 description: >-
   The Android implementation of zuraffa_wasm: the injected platform channel
   envelope, the Android failure taxonomy and the WasmPort binding.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 resolution: workspace
 

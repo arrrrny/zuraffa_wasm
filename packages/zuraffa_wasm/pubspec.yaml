@@ -2,7 +2,7 @@
 name: zuraffa_wasm
 description: >-
   WebAssembly for the Zuraffa ecosystem: a pure-Dart port over an injected platform channel with federated android, ios, and macos adapters.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 resolution: workspace
 

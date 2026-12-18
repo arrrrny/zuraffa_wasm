@@ -3,7 +3,7 @@ name: zuraffa_wasm_ios
 description: >-
   The iOS implementation of zuraffa_wasm: the injected platform channel
   envelope, the iOS failure taxonomy and the WasmPort binding.
-version: 8.0.0-dev.49
+version: 8.0.0-dev.51
 homepage: https://zuraffa.com
 resolution: workspace
 
