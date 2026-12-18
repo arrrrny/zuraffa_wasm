@@ -2,7 +2,7 @@
 name: zuraffa_wasm
 description: >-
   WebAssembly for the Zuraffa ecosystem: a pure-Dart port over an injected platform channel with federated android, ios, and macos adapters.
-version: 8.0.0-dev.41
+version: 8.0.0-dev.49
 homepage: https://zuraffa.com
 resolution: workspace
 
@@ -11,10 +11,10 @@ environment:
 
 dependencies:
   zuraffa_core: ^8.0.0-dev.41
-  zuraffa_wasm_android: ^8.0.0-dev.41
-  zuraffa_wasm_ios: ^8.0.0-dev.41
-  zuraffa_wasm_macos: ^8.0.0-dev.41
-  zuraffa_wasm_platform_interface: ^8.0.0-dev.41
+  zuraffa_wasm_android: ^8.0.0-dev.49
+  zuraffa_wasm_ios: ^8.0.0-dev.49
+  zuraffa_wasm_macos: ^8.0.0-dev.49
+  zuraffa_wasm_platform_interface: ^8.0.0-dev.49
 
 dev_dependencies:
   lints: ^6.1.0
