@@ -10,11 +10,11 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.41
-  zuraffa_wasm_android: ^8.0.0-dev.49
-  zuraffa_wasm_ios: ^8.0.0-dev.49
-  zuraffa_wasm_macos: ^8.0.0-dev.49
-  zuraffa_wasm_platform_interface: ^8.0.0-dev.49
+  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_wasm_android: ^8.0.0-dev.51
+  zuraffa_wasm_ios: ^8.0.0-dev.51
+  zuraffa_wasm_macos: ^8.0.0-dev.51
+  zuraffa_wasm_platform_interface: ^8.0.0-dev.51
 
 dev_dependencies:
   lints: ^6.1.0
