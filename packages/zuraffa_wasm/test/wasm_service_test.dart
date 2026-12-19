@@ -67,12 +67,14 @@ void main() {
         );
 
         expect(module.valueOrNull?.byteLength, 3);
-        expect(service.compiledModules, contains('demo'));
+        expect(service.compiledModules(context).valueOrNull, contains('demo'));
 
         final results = await service.call(
-          id: 'demo',
-          export: 'run',
-          args: const [WasmI32(1)],
+          config: WasmCallConfig.fromTrusted(
+            moduleId: 'demo',
+            export: 'run',
+            args: const [WasmI32(1)],
+          ),
           context: context,
         );
 
@@ -86,8 +88,11 @@ void main() {
       'call before compile surfaces the typed not_compiled failure',
       () async {
         final result = await service.call(
-          id: 'missing',
-          export: 'run',
+          config: WasmCallConfig.fromTrusted(
+            moduleId: 'missing',
+            export: 'run',
+            args: const [],
+          ),
           context: context,
         );
 
@@ -114,13 +119,30 @@ void main() {
       final unloaded = await service.unload(id: 'demo', context: context);
 
       expect(unloaded.isOk, isTrue);
-      expect(service.compiledModules, isNot(contains('demo')));
+      expect(
+        service.compiledModules(context).valueOrNull,
+        isNot(contains('demo')),
+      );
       final result = await service.call(
-        id: 'demo',
-        export: 'run',
+        config: WasmCallConfig.fromTrusted(
+          moduleId: 'demo',
+          export: 'run',
+          args: const [],
+        ),
         context: context,
       );
       expect(result.errorOrNull?.code, 'not_compiled');
+    });
+
+    test('compiledModules surfaces the context abort failure', () {
+      final cancellation = CancellationToken();
+      cancellation.cancel();
+
+      final result = service.compiledModules(
+        ZfaContext.root(cancellation: cancellation),
+      );
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
     });
 
     test('an unwired port surfaces typed port_not_wired', () async {

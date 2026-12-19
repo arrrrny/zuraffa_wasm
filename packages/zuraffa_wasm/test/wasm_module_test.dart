@@ -7,6 +7,22 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_wasm/zuraffa_wasm.dart';
 import 'package:zuraffa_wasm_platform_interface/testing.dart';
 
+/// A platform whose native unload throws for `bad`: teardown is best-effort
+/// and must keep releasing the modules after it.
+class _ThrowingUnloadPlatform extends FakeZuraffaWasmPlatform {
+  final List<String> unloaded = [];
+
+  @override
+  Future<Result<void, AppFailure>> unload({
+    required String id,
+    required ZfaContext context,
+  }) async {
+    unloaded.add(id);
+    if (id == 'bad') throw StateError('native unload failed');
+    return super.unload(id: id, context: context);
+  }
+}
+
 void main() {
   final context = ZfaContext.root();
 
@@ -50,6 +66,27 @@ void main() {
     await module.stop();
 
     expect(fake.invocations, contains('unload:demo'));
+    expect(module.service, isNull);
+  });
+
+  test('stop keeps unloading after a failing native unload', () async {
+    final port = _ThrowingUnloadPlatform();
+    final module = WasmModule(port: port);
+    await module.start(context);
+    await module.service!.compile(
+      id: 'bad',
+      bytes: Uint8List(0),
+      context: context,
+    );
+    await module.service!.compile(
+      id: 'good',
+      bytes: Uint8List(0),
+      context: context,
+    );
+
+    await module.stop();
+
+    expect(port.unloaded, ['bad', 'good']);
     expect(module.service, isNull);
   });
 
