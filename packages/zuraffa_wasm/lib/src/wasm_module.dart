@@ -59,7 +59,8 @@ class WasmModule extends ZfaModule {
     _service = null;
     if (service != null) {
       final context = ZfaContext.root().withoutCancellation();
-      for (final id in service.compiledModules.toList()) {
+      final modules = service.compiledModules(context).valueOrNull;
+      for (final id in (modules ?? const <String>{}).toList()) {
         try {
           await service.unload(id: id, context: context);
         } catch (_) {

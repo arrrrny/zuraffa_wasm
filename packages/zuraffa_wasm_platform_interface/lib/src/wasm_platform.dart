@@ -10,7 +10,6 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'compiled_wasm_module.dart';
@@ -20,33 +19,37 @@ import 'wasm_value.dart';
 
 /// The platform contract every `zuraffa_wasm` implementation extends.
 ///
-/// [instance] is the one slot an implementation registers into; the token
-/// check in its setter is what stops an unrelated class from impersonating a
-/// platform. The default instance is [IsolateWasmPlatform], so the plugin
-/// executes real WASM on every host before any native adapter registers.
-abstract class ZuraffaWasmPlatform extends PlatformInterface
-    implements WasmPort {
-  /// Creates a platform implementation bound to the contract token.
-  ZuraffaWasmPlatform() : super(token: _token);
+/// [instance] is the one typed slot an implementation registers into: the
+/// registry only accepts a [ZuraffaWasmPlatform], so an unrelated class
+/// cannot impersonate a platform. The default instance is
+/// [IsolateWasmPlatform], so the plugin executes real WASM on every host
+/// before any native adapter registers.
+abstract class ZuraffaWasmPlatform implements WasmPort, ZfaPlatformPort {
+  /// Creates a platform implementation.
+  ZuraffaWasmPlatform();
 
-  static final Object _token = Object();
-
-  static ZuraffaWasmPlatform _instance = IsolateWasmPlatform();
+  /// The typed, test-resettable slot this contract is registered into
+  /// (zuraffa_core#362): the registry owns the one implementation and its
+  /// lifecycle, so no package hand-rolls a mutable global factory.
+  static final ZfaPlatformPortRegistry<ZuraffaWasmPlatform> _platforms =
+      ZfaPlatformPortRegistry<ZuraffaWasmPlatform>(IsolateWasmPlatform.new);
 
   /// The registered implementation: the isolate runtime unless an adapter
   /// registered over it.
-  static ZuraffaWasmPlatform get instance => _instance;
+  static ZuraffaWasmPlatform get instance => _platforms.port;
 
   /// Installs [value] as the platform implementation.
-  static set instance(ZuraffaWasmPlatform value) {
-    PlatformInterface.verifyToken(value, _token);
-    _instance = value;
-  }
+  static set instance(ZuraffaWasmPlatform value) => _platforms.register(value);
+
+  /// Disposes the registered implementation and forgets it, so the next read
+  /// starts from a fresh default instead of inheriting the previous state.
+  static Future<void> resetForTesting() => _platforms.resetForTesting();
 
   /// Releases every resource this implementation holds.
   ///
   /// Idempotent, and it must not throw: the module's `stop()` and the
   /// conformance suite both call it more than once.
+  @override
   Future<void> dispose();
 }
 

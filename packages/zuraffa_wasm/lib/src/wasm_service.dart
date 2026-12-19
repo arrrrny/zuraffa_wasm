@@ -4,22 +4,32 @@ import 'package:zuraffa_core/zuraffa_core.dart';
 
 import 'package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart';
 
+import 'wasm_call_config/wasm_call_config.dart';
+import 'wasm_compiled_module/wasm_compiled_module.dart';
+
 /// Facade over the [WasmPort]: owns the compiled-module registry
 /// and turns lifecycle mistakes (double compile, call-before-compile)
 /// into typed failures before they reach the platform.
+///
+/// Its boundary types are Zorphy archetypes ([WasmCompiledModule],
+/// [WasmCallConfig]); the platform interface's transport DTOs stay below it.
 class WasmService {
   final WasmPort port;
-  final Map<String, CompiledWasmModule> _modules = {};
+  final Map<String, WasmCompiledModule> _modules = {};
 
   WasmService({required this.port});
 
   /// The compiled modules currently held by this service.
-  Set<String> get compiledModules => Set.unmodifiable(_modules.keys);
+  Result<Set<String>, AppFailure> compiledModules(ZfaContext context) {
+    final abort = context.abortFailure;
+    if (abort != null) return Err(abort);
+    return Ok(Set.unmodifiable(_modules.keys));
+  }
 
   Future<Result<bool, AppFailure>> supported(ZfaContext context) =>
       port.isSupported(context);
 
-  Future<Result<CompiledWasmModule, AppFailure>> compile({
+  Future<Result<WasmCompiledModule, AppFailure>> compile({
     required String id,
     required Uint8List bytes,
     required ZfaContext context,
@@ -34,20 +44,27 @@ class WasmService {
     }
     final result = await port.compile(id: id, bytes: bytes, context: context);
     return result.map((module) {
-      _modules[id] = module;
-      return module;
+      final compiled = WasmCompiledModule.fromTrusted(
+        id: module.id,
+        byteLength: module.byteLength,
+      );
+      _modules[id] = compiled;
+      return compiled;
     });
   }
 
   Future<Result<List<WasmValue>, AppFailure>> call({
-    required String id,
-    required String export,
-    List<WasmValue> args = const [],
+    required WasmCallConfig config,
     required ZfaContext context,
   }) async {
-    final failure = _requireCompiled(id);
+    final failure = _requireCompiled(config.moduleId);
     if (failure != null) return Err(failure);
-    return port.invoke(id: id, export: export, args: args, context: context);
+    return port.invoke(
+      id: config.moduleId,
+      export: config.export,
+      args: config.args,
+      context: context,
+    );
   }
 
   Future<Result<void, AppFailure>> unload({

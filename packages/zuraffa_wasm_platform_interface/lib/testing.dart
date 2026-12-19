@@ -12,8 +12,9 @@ import 'src/wasm_value.dart';
 
 /// A recording [ZuraffaWasmPlatform] for tests.
 ///
-/// It keeps the token of the real contract (it extends the contract class),
-/// records every invocation, and answers the canned results a suite sets.
+/// It extends the real contract (so it is a legal value of the typed platform
+/// slot), records every invocation, and answers the canned results a suite
+/// sets.
 class FakeZuraffaWasmPlatform extends ZuraffaWasmPlatform {
   /// The methods invoked so far, in order.
   final List<String> invocations = <String>[];
@@ -84,8 +85,8 @@ class FakeZuraffaWasmPlatform extends ZuraffaWasmPlatform {
 
 /// Runs the platform conformance check against [platform]:
 ///
-/// 1. it can be installed through the token-checked [ZuraffaWasmPlatform.instance]
-///    slot, and a subclass can replace it;
+/// 1. it can be installed through the [ZuraffaWasmPlatform.instance] slot,
+///    and a subclass can replace it;
 /// 2. a cancelled context answers a typed [CancelledFailure], never a value;
 /// 3. [ZuraffaWasmPlatform.dispose] is idempotent and does not throw.
 Future<void> runZuraffaWasmPlatformConformance(
