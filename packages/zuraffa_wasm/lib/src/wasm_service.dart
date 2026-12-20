@@ -15,7 +15,10 @@ import 'wasm_compiled_module/wasm_compiled_module.dart';
 /// [WasmCallConfig]); the platform interface's transport DTOs stay below it.
 class WasmService {
   final WasmPort port;
-  final Map<String, WasmCompiledModule> _modules = {};
+
+  /// The ids of the compiled modules, as the port reports them: the port owns
+  /// module identity, so a normalized id is stored, not the requested one.
+  final Set<String> _modules = {};
 
   WasmService({required this.port});
 
@@ -23,7 +26,7 @@ class WasmService {
   Result<Set<String>, AppFailure> compiledModules(ZfaContext context) {
     final abort = context.abortFailure;
     if (abort != null) return Err(abort);
-    return Ok(Set.unmodifiable(_modules.keys));
+    return Ok(Set.unmodifiable(_modules));
   }
 
   Future<Result<bool, AppFailure>> supported(ZfaContext context) =>
@@ -34,7 +37,7 @@ class WasmService {
     required Uint8List bytes,
     required ZfaContext context,
   }) async {
-    if (_modules.containsKey(id)) {
+    if (_modules.contains(id)) {
       return Err(
         AppFailure.conflict(
           message: 'Module "$id" is already compiled — unload it first.',
@@ -48,7 +51,7 @@ class WasmService {
         id: module.id,
         byteLength: module.byteLength,
       );
-      _modules[id] = compiled;
+      _modules.add(compiled.id);
       return compiled;
     });
   }
@@ -62,7 +65,7 @@ class WasmService {
     return port.invoke(
       id: config.moduleId,
       export: config.export,
-      args: config.args,
+      args: [for (final arg in config.args) WasmValue.decode(arg)],
       context: context,
     );
   }
@@ -78,7 +81,7 @@ class WasmService {
     return result;
   }
 
-  AppFailure? _requireCompiled(String id) => _modules.containsKey(id)
+  AppFailure? _requireCompiled(String id) => _modules.contains(id)
       ? null
       : AppFailure.notFound(
           message: 'Module "$id" is not compiled — call compile() first.',

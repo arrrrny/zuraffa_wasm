@@ -33,6 +33,12 @@ topics:
 
 flutter:
   plugin:
+    # Blueprint metadata: the implementation packages are pure-Dart ports
+    # over an injected channel (no native plugin shell yet), so the Flutter
+    # tool cannot resolve these endorsements into a registered
+    # implementation. The native `flutter: plugin:` sections land with the
+    # native shell; until then the isolate runtime is the default and the app
+    # injects the adapter port itself.
     platforms:
       android:
         default_package: zuraffa_wasm_android

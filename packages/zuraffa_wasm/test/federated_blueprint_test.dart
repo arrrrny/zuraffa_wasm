@@ -6,6 +6,9 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:zuraffa_core/zuraffa_core.dart';
 import 'package:zuraffa_wasm/zuraffa_wasm.dart';
+import 'package:zuraffa_wasm_android/zuraffa_wasm_android.dart';
+import 'package:zuraffa_wasm_ios/zuraffa_wasm_ios.dart';
+import 'package:zuraffa_wasm_macos/zuraffa_wasm_macos.dart';
 import 'package:zuraffa_wasm_platform_interface/testing.dart';
 
 /// The workspace root: the pubspec declaring the pub workspace.
@@ -43,6 +46,25 @@ void main() {
           reason: '$platform must be endorsed via default_package',
         );
       }
+    });
+
+    test('every endorsed implementation installs its adapter', () {
+      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+
+      AndroidWasmPort.registerWith(
+        channel: AndroidWasmChannel(invoke: (_, _) async => const {}),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<AndroidWasmPort>());
+
+      IosWasmPort.registerWith(
+        channel: IosWasmChannel(invoke: (_, _) async => const {}),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<IosWasmPort>());
+
+      MacosWasmPort.registerWith(
+        channel: MacosWasmChannel(invoke: (_, _) async => const {}),
+      );
+      expect(ZuraffaWasmPlatform.instance, isA<MacosWasmPort>());
     });
 
     test('the platform interface is kernel-only and token-verified', () {
@@ -83,19 +105,23 @@ void main() {
       expect(versions.values.toSet(), hasLength(1), reason: '$versions');
     });
 
-    test('the module stop() disposes the platform it started', () async {
-      final platform = FakeZuraffaWasmPlatform();
-      ZuraffaWasmPlatform.instance = platform;
-      addTearDown(ZuraffaWasmPlatform.resetForTesting);
+    test(
+      'the module stop() releases the platform through the registry',
+      () async {
+        final platform = FakeZuraffaWasmPlatform();
+        ZuraffaWasmPlatform.instance = platform;
+        addTearDown(ZuraffaWasmPlatform.resetForTesting);
 
-      final module = WasmModule();
-      final started = await module.start(ZfaContext.root());
-      expect(started.isOk, isTrue);
+        final module = WasmModule();
+        final started = await module.start(ZfaContext.root());
+        expect(started.isOk, isTrue);
 
-      await module.stop();
+        await module.stop();
 
-      expect(platform.disposeCount, 1);
-    });
+        expect(platform.disposeCount, 1);
+        expect(ZuraffaWasmPlatform.instance, isNot(same(platform)));
+      },
+    );
 
     test('the launch CI is the pinned reusable callers plus a local gate', () {
       final ci = File('${root.path}/.github/workflows/ci.yml');

@@ -7,6 +7,7 @@ import 'package:zuraffa_wasm/zuraffa_wasm.dart';
 
 class _RecordingPort implements WasmPort {
   final List<String> calls = [];
+  final List<List<WasmValue>> invokedArgs = [];
 
   @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
@@ -32,6 +33,7 @@ class _RecordingPort implements WasmPort {
     required ZfaContext context,
   }) async {
     calls.add('invoke:$id:$export');
+    invokedArgs.add(args);
     return const Ok([WasmI32(42)]);
   }
 
@@ -70,7 +72,7 @@ void main() {
         expect(service.compiledModules(context).valueOrNull, contains('demo'));
 
         final results = await service.call(
-          config: WasmCallConfig.fromTrusted(
+          config: WasmCallConfigValues.fromValues(
             moduleId: 'demo',
             export: 'run',
             args: const [WasmI32(1)],
@@ -79,6 +81,8 @@ void main() {
         );
 
         expect(port.calls, contains('invoke:demo:run'));
+        expect(port.invokedArgs.single.single, isA<WasmI32>());
+        expect((port.invokedArgs.single.single as WasmI32).value, 1);
         expect(results.valueOrNull?.single, isA<WasmI32>());
         expect((results.valueOrNull!.single as WasmI32).value, 42);
       },
@@ -88,10 +92,9 @@ void main() {
       'call before compile surfaces the typed not_compiled failure',
       () async {
         final result = await service.call(
-          config: WasmCallConfig.fromTrusted(
+          config: WasmCallConfigValues.fromValues(
             moduleId: 'missing',
             export: 'run',
-            args: const [],
           ),
           context: context,
         );
@@ -124,10 +127,9 @@ void main() {
         isNot(contains('demo')),
       );
       final result = await service.call(
-        config: WasmCallConfig.fromTrusted(
+        config: WasmCallConfigValues.fromValues(
           moduleId: 'demo',
           export: 'run',
-          args: const [],
         ),
         context: context,
       );

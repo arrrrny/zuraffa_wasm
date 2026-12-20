@@ -7,14 +7,14 @@ final class WasmCallConfig
   WasmCallConfig.fromTrusted({
     required this.moduleId,
     required this.export,
-    required List<WasmValue> args,
-  }) : args = List<WasmValue>.unmodifiable(args);
+    required List<Object?> args,
+  }) : args = List<Object?>.unmodifiable(args);
 
   final String moduleId;
 
   final String export;
 
-  final List<WasmValue> args;
+  final List<Object?> args;
 
   static const WasmCallConfigLenses lenses = WasmCallConfigLenses();
 
@@ -117,19 +117,23 @@ final class WasmCallConfig
       violations,
     );
     final Object? raw_args = rawMap['args'];
-    List<WasmValue>? _args;
+    List<Object?>? _args;
     final list_args = _boundaryList(raw_args, argsPointer, violations);
     if (list_args != null) {
-      final decoded_args = <WasmValue>[];
+      final decoded_args = <Object?>[];
       for (var i = 0; i < list_args.length; i++) {
         final path_args = argsPointer + '[$i]';
-        final element_args = _boundaryAs<WasmValue>(
-          list_args[i],
-          path_args,
-          violations,
-        );
-        if (element_args != null) {
-          decoded_args.add(element_args);
+        if (list_args[i] == null) {
+          decoded_args.add(null);
+        } else {
+          final element_args = _boundaryAs<Object?>(
+            list_args[i],
+            path_args,
+            violations,
+          );
+          if (element_args != null) {
+            decoded_args.add(element_args);
+          }
         }
       }
       _args = decoded_args;
@@ -193,7 +197,7 @@ final class WasmCallConfig
       argsPointer => ZorphyLens<WasmCallConfig, Object?>(
         path: argsPointer,
         get: (root) => root.args,
-        set: (root, value) => root.copyWith(args: value as List<WasmValue>),
+        set: (root, value) => root.copyWith(args: value as List<Object?>),
       ),
       _ => null,
     };
@@ -201,11 +205,7 @@ final class WasmCallConfig
 }
 
 abstract interface class WasmCallConfigCopyWith {
-  WasmCallConfig call({
-    String? moduleId,
-    String? export,
-    List<WasmValue>? args,
-  });
+  WasmCallConfig call({String? moduleId, String? export, List<Object?>? args});
 }
 
 final class _WasmCallConfigCopyWith implements WasmCallConfigCopyWith {
@@ -219,7 +219,7 @@ final class _WasmCallConfigCopyWith implements WasmCallConfigCopyWith {
     return WasmCallConfig.fromTrusted(
       moduleId: moduleId == null ? _value.moduleId : moduleId as String,
       export: export == null ? _value.export : export as String,
-      args: args == null ? _value.args : args as List<WasmValue>,
+      args: args == null ? _value.args : args as List<Object?>,
     );
   }
 }
@@ -323,16 +323,16 @@ final class WasmCallConfigLenses {
   static WasmCallConfig _setExport(WasmCallConfig root, String value) =>
       root.copyWith(export: value);
 
-  ZorphyLens<WasmCallConfig, List<WasmValue>> get args =>
-      const ZorphyLens<WasmCallConfig, List<WasmValue>>(
+  ZorphyLens<WasmCallConfig, List<Object?>> get args =>
+      const ZorphyLens<WasmCallConfig, List<Object?>>(
         path: WasmCallConfig.argsPointer,
         get: _getArgs,
         set: _setArgs,
       );
 
-  static List<WasmValue> _getArgs(WasmCallConfig root) => root.args;
+  static List<Object?> _getArgs(WasmCallConfig root) => root.args;
 
-  static WasmCallConfig _setArgs(WasmCallConfig root, List<WasmValue> value) =>
+  static WasmCallConfig _setArgs(WasmCallConfig root, List<Object?> value) =>
       root.copyWith(args: value);
 }
 
@@ -362,8 +362,8 @@ abstract final class WasmCallConfigFields {
         set: _setExport,
       );
 
-  static const ZorphyField<WasmCallConfig, List<WasmValue>> args =
-      ZorphyField<WasmCallConfig, List<WasmValue>>(
+  static const ZorphyField<WasmCallConfig, List<Object?>> args =
+      ZorphyField<WasmCallConfig, List<Object?>>(
         name: 'args',
         jsonKey: 'args',
         pointer: WasmCallConfig.argsPointer,
@@ -384,9 +384,9 @@ abstract final class WasmCallConfigFields {
   static WasmCallConfig _setExport(WasmCallConfig root, String value) =>
       root.copyWith(export: value);
 
-  static List<WasmValue> _getArgs(WasmCallConfig root) => root.args;
+  static List<Object?> _getArgs(WasmCallConfig root) => root.args;
 
-  static WasmCallConfig _setArgs(WasmCallConfig root, List<WasmValue> value) =>
+  static WasmCallConfig _setArgs(WasmCallConfig root, List<Object?> value) =>
       root.copyWith(args: value);
 }
 
@@ -414,7 +414,7 @@ final class _WasmCallConfigDescriptor
       Field<WasmCallConfig, Object?>(
         'args',
         (entity) => entity.args,
-        (entity, value) => entity.copyWith(args: value as List<WasmValue>),
+        (entity, value) => entity.copyWith(args: value as List<Object?>),
       ),
     ];
   }

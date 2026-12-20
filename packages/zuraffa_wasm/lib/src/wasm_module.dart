@@ -68,13 +68,15 @@ class WasmModule extends ZfaModule {
         }
       }
     }
-    // Only the platform this module actually started on is disposed, and
-    // only if it resolved one: an injected port does not own the shared slot,
-    // and a later adapter registration is not this module's to tear down.
+    // Only the platform this module actually started on is released, and only
+    // if it resolved one: an injected port does not own the shared slot, and a
+    // later adapter registration is not this module's to tear down. Going
+    // through the registry clears the slot instead of leaving a disposed
+    // instance behind for the next start() to bind.
     final platform = _startedPlatform;
     _startedPlatform = null;
     if (platform != null) {
-      await platform.dispose();
+      await ZuraffaWasmPlatform.release(platform);
     }
   }
 }
