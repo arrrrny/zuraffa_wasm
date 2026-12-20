@@ -45,20 +45,6 @@ abstract class ZuraffaWasmPlatform implements WasmPort, ZfaPlatformPort {
   /// starts from a fresh default instead of inheriting the previous state.
   static Future<void> resetForTesting() => _platforms.resetForTesting();
 
-  /// Releases [port] through the registry.
-  ///
-  /// When the slot still holds [port] the registry is reset: [port] is
-  /// disposed and forgotten, so the next read starts from the default. When a
-  /// newer implementation has been registered since, only [port] itself is
-  /// disposed and the newer registration is left untouched.
-  static Future<void> release(ZuraffaWasmPlatform port) async {
-    if (identical(_platforms.port, port)) {
-      await _platforms.resetForTesting();
-    } else {
-      await port.dispose();
-    }
-  }
-
   /// Releases every resource this implementation holds.
   ///
   /// Idempotent, and it must not throw: the module's `stop()` and the
