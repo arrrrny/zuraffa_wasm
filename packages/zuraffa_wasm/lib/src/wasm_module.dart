@@ -59,7 +59,8 @@ class WasmModule extends ZfaModule {
     _service = null;
     if (service != null) {
       final context = ZfaContext.root().withoutCancellation();
-      for (final id in service.compiledModules.toList()) {
+      final modules = service.compiledModules(context).valueOrNull;
+      for (final id in (modules ?? const <String>{}).toList()) {
         try {
           await service.unload(id: id, context: context);
         } catch (_) {
@@ -67,13 +68,21 @@ class WasmModule extends ZfaModule {
         }
       }
     }
-    // Only the platform this module actually started on is disposed, and
-    // only if it resolved one: an injected port does not own the shared slot,
-    // and a later adapter registration is not this module's to tear down.
+    // Only the platform this module actually started on is released, and only
+    // if it resolved one: an injected port does not own the shared slot, and a
+    // later adapter registration is not this module's to tear down. When the
+    // slot still holds it, resetting the registry disposes it and clears the
+    // slot instead of leaving a disposed instance behind for the next start()
+    // to bind; a newer registration is left untouched and only this module's
+    // own port is disposed.
     final platform = _startedPlatform;
     _startedPlatform = null;
     if (platform != null) {
-      await platform.dispose();
+      if (identical(ZuraffaWasmPlatform.instance, platform)) {
+        await ZuraffaWasmPlatform.resetForTesting();
+      } else {
+        await platform.dispose();
+      }
     }
   }
 }

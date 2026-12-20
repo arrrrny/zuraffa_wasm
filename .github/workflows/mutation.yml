@@ -1,0 +1,21 @@
+name: Mutation
+
+# The fleet's one mutation gate, sweeping only the pull request's diff: the
+# reusable caller runs zuraffa_mutation_gate with --auto-scope --auto-workspace
+# --changed-only (mode: diff emits the changed scope; auto-scope and
+# auto-workspace discover it from the tree instead of a manifest).
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    name: Mutation gate
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
+    with:
+      mode: diff
+      auto-scope: true
+      auto-workspace: true
+      min-kill-rate: 100

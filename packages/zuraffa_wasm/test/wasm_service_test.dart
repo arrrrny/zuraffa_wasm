@@ -7,6 +7,7 @@ import 'package:zuraffa_wasm/zuraffa_wasm.dart';
 
 class _RecordingPort implements WasmPort {
   final List<String> calls = [];
+  final List<List<WasmValue>> invokedArgs = [];
 
   @override
   Future<Result<bool, AppFailure>> isSupported(ZfaContext context) async {
@@ -32,6 +33,7 @@ class _RecordingPort implements WasmPort {
     required ZfaContext context,
   }) async {
     calls.add('invoke:$id:$export');
+    invokedArgs.add(args);
     return const Ok([WasmI32(42)]);
   }
 
@@ -67,16 +69,20 @@ void main() {
         );
 
         expect(module.valueOrNull?.byteLength, 3);
-        expect(service.compiledModules, contains('demo'));
+        expect(service.compiledModules(context).valueOrNull, contains('demo'));
 
         final results = await service.call(
-          id: 'demo',
-          export: 'run',
-          args: const [WasmI32(1)],
+          config: WasmCallConfigValues.fromValues(
+            moduleId: 'demo',
+            export: 'run',
+            args: const [WasmI32(1)],
+          ),
           context: context,
         );
 
         expect(port.calls, contains('invoke:demo:run'));
+        expect(port.invokedArgs.single.single, isA<WasmI32>());
+        expect((port.invokedArgs.single.single as WasmI32).value, 1);
         expect(results.valueOrNull?.single, isA<WasmI32>());
         expect((results.valueOrNull!.single as WasmI32).value, 42);
       },
@@ -86,8 +92,10 @@ void main() {
       'call before compile surfaces the typed not_compiled failure',
       () async {
         final result = await service.call(
-          id: 'missing',
-          export: 'run',
+          config: WasmCallConfigValues.fromValues(
+            moduleId: 'missing',
+            export: 'run',
+          ),
           context: context,
         );
 
@@ -114,13 +122,29 @@ void main() {
       final unloaded = await service.unload(id: 'demo', context: context);
 
       expect(unloaded.isOk, isTrue);
-      expect(service.compiledModules, isNot(contains('demo')));
+      expect(
+        service.compiledModules(context).valueOrNull,
+        isNot(contains('demo')),
+      );
       final result = await service.call(
-        id: 'demo',
-        export: 'run',
+        config: WasmCallConfigValues.fromValues(
+          moduleId: 'demo',
+          export: 'run',
+        ),
         context: context,
       );
       expect(result.errorOrNull?.code, 'not_compiled');
+    });
+
+    test('compiledModules surfaces the context abort failure', () {
+      final cancellation = CancellationToken();
+      cancellation.cancel();
+
+      final result = service.compiledModules(
+        ZfaContext.root(cancellation: cancellation),
+      );
+
+      expect(result.errorOrNull, isA<CancelledFailure>());
     });
 
     test('an unwired port surfaces typed port_not_wired', () async {

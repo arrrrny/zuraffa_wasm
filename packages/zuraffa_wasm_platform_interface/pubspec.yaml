@@ -12,7 +12,6 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  plugin_platform_interface: ^2.1.8
   zuraffa_core: ^8.0.0-dev.51
 
 dev_dependencies:
