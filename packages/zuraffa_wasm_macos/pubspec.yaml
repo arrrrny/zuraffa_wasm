@@ -3,7 +3,7 @@ name: zuraffa_wasm_macos
 description: >-
   The macOS implementation of zuraffa_wasm: the injected platform channel
   envelope, the macOS failure taxonomy and the WasmPort binding.
-version: 8.0.0-dev.51
+version: 8.0.0-dev.58
 homepage: https://zuraffa.com
 resolution: workspace
 
@@ -11,7 +11,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.58
   zuraffa_wasm_platform_interface: ^8.0.0-dev.51
 
 dev_dependencies:

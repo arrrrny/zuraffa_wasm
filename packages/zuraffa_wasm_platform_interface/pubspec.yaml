@@ -4,7 +4,7 @@ description: >-
   The platform contract of the zuraffa_wasm federated plugin: the WasmPort, the
   channel envelope with cooperative cancellation, the isolate-isolated WASM
   runtime and the typed failure taxonomy every implementation shares.
-version: 8.0.0-dev.51
+version: 8.0.0-dev.58
 homepage: https://zuraffa.com
 resolution: workspace
 
@@ -12,7 +12,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.51
+  zuraffa_core: ^8.0.0-dev.58
 
 dev_dependencies:
   lints: ^6.1.0
