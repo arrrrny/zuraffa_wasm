@@ -1,6 +1,270 @@
-# Public API surface of package:zuraffa_wasm. One export per line.
-# The barrel also re-exports package:zuraffa_wasm_platform_interface.
-src/wasm_call_config/wasm_call_config.dart
-src/wasm_compiled_module/wasm_compiled_module.dart
-src/wasm_module.dart
-src/wasm_service.dart
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.14.0
+package:zuraffa_wasm/zuraffa_wasm.dart:
+  decodeWasmValues (function: Result<List<WasmValue>, AppFailure> Function(Result<Map<String, Object?>?, AppFailure>))
+  defaultWasmFailure (function: AppFailure Function(String, String))
+  unloadWasmModule (function: Result<void, AppFailure> Function(Result<Map<String, Object?>?, AppFailure>))
+  $WasmCallConfig (class extends Object, abstract):
+    new (constructor: $WasmCallConfig Function())
+    args (getter: List<Object?>)
+    export (getter: String)
+    moduleId (getter: String)
+  $WasmCompiledModule (class extends Object, abstract):
+    new (constructor: $WasmCompiledModule Function())
+    byteLength (getter: int)
+    id (getter: String)
+  CompiledWasmModule (class extends Object):
+    new (const constructor: CompiledWasmModule Function({required int byteLength, required String id}))
+    byteLength (getter: int)
+    id (getter: String)
+  IsolateComputePool (class extends Object implements ZfaComputePool):
+    new (const constructor: IsolateComputePool Function({Duration timeout = Duration(seconds: 30)}))
+    timeout (getter: Duration)
+    run (method: Future<Result<O, AppFailure>> Function<I, O>(I, O Function(I), {ZfaContext? context}))
+  IsolateWasmPlatform (class extends ZuraffaWasmPlatform):
+    new (constructor: IsolateWasmPlatform Function({WasmIsolateRuntime runtime = WasmIsolateRuntime()}))
+    compiledModules (getter: Iterable<String>)
+    runtime (getter: WasmIsolateRuntime)
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  PlatformWasmEnvelope (class extends Object):
+    new (const constructor: PlatformWasmEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    mapNativeError (getter: AppFailure? Function(String, String)?)
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>, ZfaContext))
+  UnwiredWasmPort (class extends Object implements WasmPort):
+    new (const constructor: UnwiredWasmPort Function())
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  WasmCallConfig (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    argsPointer (static const getter: String = '/args')
+    descriptor (static const getter: ZorphyValueDescriptor<WasmCallConfig>)
+    exportPointer (static const getter: String = '/export')
+    lenses (static const getter: WasmCallConfigLenses = WasmCallConfigLenses())
+    moduleIdPointer (static const getter: String = '/moduleId')
+    fromJson (static method: ZorphyBoundaryResult<WasmCallConfig> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<WasmCallConfig> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<WasmCallConfig, Object?>? Function(String))
+    fromTrusted (constructor: WasmCallConfig Function({required List<Object?> args, required String export, required String moduleId}))
+    args (getter: List<Object?>)
+    copyWith (getter: WasmCallConfigCopyWith)
+    export (getter: String)
+    hashCode (getter: int)
+    moduleId (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  WasmCallConfigCopyWith (class extends Object, abstract, interface):
+    call (method: WasmCallConfig Function({List<Object?>? args, String? export, String? moduleId}))
+  WasmCallConfigFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<WasmCallConfig, Object?>>)
+    args (static const getter: ZorphyField<WasmCallConfig, List<Object?>>)
+    export (static const getter: ZorphyField<WasmCallConfig, String>)
+    moduleId (static const getter: ZorphyField<WasmCallConfig, String>)
+  WasmCallConfigLenses (class extends Object, final):
+    new (const constructor: WasmCallConfigLenses Function())
+    args (getter: ZorphyLens<WasmCallConfig, List<Object?>>)
+    export (getter: ZorphyLens<WasmCallConfig, String>)
+    moduleId (getter: ZorphyLens<WasmCallConfig, String>)
+  WasmCallConfigMockData (class extends Object):
+    list (static method: List<WasmCallConfig> Function({int count = 10}))
+    maybeSingle (static method: WasmCallConfig? Function({int depth = 0, int seed = 0}))
+    single (static method: WasmCallConfig Function({int depth = 0, int seed = 0}))
+  WasmCompiledModule (class extends Object implements ZorphyValueBase, ZorphyBoundedWireEncodable, final):
+    byteLengthPointer (static const getter: String = '/byteLength')
+    descriptor (static const getter: ZorphyValueDescriptor<WasmCompiledModule>)
+    idPointer (static const getter: String = '/id')
+    lenses (static const getter: WasmCompiledModuleLenses = WasmCompiledModuleLenses())
+    fromJson (static method: ZorphyBoundaryResult<WasmCompiledModule> Function(Map<String, dynamic>))
+    fromWire (static method: ZorphyBoundaryResult<WasmCompiledModule> Function(Map<String, Object?>, {int depth = 0, int maxDepth = 64, ZorphyWireMode mode = ZorphyWireMode.tolerant}))
+    resolvePath (static method: ZorphyLens<WasmCompiledModule, Object?>? Function(String))
+    fromTrusted (const constructor: WasmCompiledModule Function({required int byteLength, required String id}))
+    byteLength (getter: int)
+    copyWith (getter: WasmCompiledModuleCopyWith)
+    hashCode (getter: int)
+    id (getter: String)
+    == (method: bool Function(Object))
+    toJson (method: Map<String, dynamic> Function())
+    toString (method: String Function())
+    toWire (method: Map<String, Object?> Function({int depth = 0, int maxDepth = 64}))
+  WasmCompiledModuleCopyWith (class extends Object, abstract, interface):
+    call (method: WasmCompiledModule Function({int? byteLength, String? id}))
+  WasmCompiledModuleFields (class extends Object, abstract, final):
+    all (static getter: List<ZorphyField<WasmCompiledModule, Object?>>)
+    byteLength (static const getter: ZorphyField<WasmCompiledModule, int>)
+    id (static const getter: ZorphyField<WasmCompiledModule, String>)
+  WasmCompiledModuleLenses (class extends Object, final):
+    new (const constructor: WasmCompiledModuleLenses Function())
+    byteLength (getter: ZorphyLens<WasmCompiledModule, int>)
+    id (getter: ZorphyLens<WasmCompiledModule, String>)
+  WasmCompiledModuleMockData (class extends Object):
+    list (static method: List<WasmCompiledModule> Function({int count = 10}))
+    maybeSingle (static method: WasmCompiledModule? Function({int depth = 0, int seed = 0}))
+    single (static method: WasmCompiledModule Function({int depth = 0, int seed = 0}))
+  WasmEngine (class extends Object):
+    new (constructor: WasmEngine Function(List<int>, {int instructionBudget = 100000000}))
+    exports (getter: Iterable<String>)
+    instructionBudget (getter: int)
+    invoke (method: List<WasmValue> Function(String, List<WasmValue>))
+  WasmEngineException (class extends Object implements Exception):
+    new (const constructor: WasmEngineException Function(String, String))
+    code (getter: String)
+    message (getter: String)
+    toString (method: String Function())
+  WasmException (class extends Object implements Exception):
+    new (const constructor: WasmException Function(String, String, {required bool recoverable}))
+    code (getter: String)
+    message (getter: String)
+    recoverable (getter: bool)
+    toString (method: String Function())
+  WasmExecutionRequest (class extends Object):
+    new (const constructor: WasmExecutionRequest Function({List<WasmValue> args = [], required String export, required List<int> moduleBytes}))
+    args (getter: List<WasmValue>)
+    export (getter: String)
+    moduleBytes (getter: List<int>)
+  WasmF32 (class extends WasmValue):
+    new (const constructor: WasmF32 Function(double))
+    value (getter: double)
+  WasmF64 (class extends WasmValue):
+    new (const constructor: WasmF64 Function(double))
+    value (getter: double)
+  WasmI32 (class extends WasmValue):
+    new (const constructor: WasmI32 Function(int))
+    value (getter: int)
+  WasmI64 (class extends WasmValue):
+    new (const constructor: WasmI64 Function(BigInt))
+    value (getter: BigInt)
+  WasmIsolateRuntime (class extends Object):
+    new (const constructor: WasmIsolateRuntime Function({ZfaComputePool computePool = IsolateComputePool()}))
+    computePool (getter: ZfaComputePool)
+    execute (method: Future<Result<List<WasmValue>, AppFailure>> Function(WasmExecutionRequest, ZfaContext))
+  WasmKind (enum):
+    f32 (enum constant: WasmKind)
+    f64 (enum constant: WasmKind)
+    i32 (enum constant: WasmKind)
+    i64 (enum constant: WasmKind)
+    values (static const getter: List<WasmKind>)
+  WasmModule (class extends ZfaModule):
+    new (constructor: WasmModule Function({WasmPort? port}))
+    dependsOn (getter: Set<String>)
+    id (getter: String)
+    port (getter: WasmPort?)
+    service (getter: WasmService?)
+    configure (method: void Function(ZfaBootstrapBuilder))
+    registerDescriptors (method: void Function(ZfaTypeRegistry))
+    start (method: Future<Result<void, AppFailure>> Function(ZfaContext))
+    stop (method: Future<void> Function())
+  WasmPort (class extends Object, abstract):
+    new (const constructor: WasmPort Function())
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  WasmService (class extends Object):
+    new (constructor: WasmService Function({required WasmPort port}))
+    port (getter: WasmPort)
+    call (method: Future<Result<List<WasmValue>, AppFailure>> Function({required WasmCallConfig config, required ZfaContext context}))
+    compile (method: Future<Result<WasmCompiledModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    compiledModules (method: Result<Set<String>, AppFailure> Function(ZfaContext))
+    supported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  WasmValue (class extends Object, sealed (immediate subtypes: WasmF32, WasmF64, WasmI32, WasmI64)):
+    decode (static method: WasmValue Function(Object?))
+    encode (method: Object Function())
+  ZuraffaWasmPlatform (class extends Object implements WasmPort, ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaWasmPlatform)
+    instance= (static setter: ZuraffaWasmPlatform)
+    resetForTesting (static method: Future<void> Function())
+    new (constructor: ZuraffaWasmPlatform Function())
+    dispose (method: Future<void> Function())
+  WasmCallConfigValues (extension on WasmCallConfig):
+    fromValues (static method: WasmCallConfig Function({List<WasmValue> args = [], required String export, required String moduleId}))
+    values (getter: List<WasmValue>)
+  ChannelInvoke (type alias for FutureOr<Object?> Function(String, Map<String, Object?>))
+  PlatformErrorMapper (type alias for AppFailure? Function(String, String))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  BigInt (referenced)
+  Duration (referenced)
+  Exception (referenced)
+  Iterable (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  Set (referenced)
+  String (referenced)
+  bool (referenced)
+  double (referenced)
+  int (referenced)
+dart:typed_data:
+  Uint8List (referenced)
+package:zorphy_annotation/src/archetype_bases.dart (^3.9.6):
+  ZorphyBoundedWireEncodable (referenced)
+  ZorphyValueBase (referenced)
+package:zorphy_annotation/src/boundary.dart (^3.9.6):
+  ZorphyBoundaryResult (referenced)
+package:zorphy_annotation/src/lens.dart (^3.9.6):
+  ZorphyLens (referenced)
+package:zorphy_annotation/src/zorphy_entity_descriptor.dart (^3.9.6):
+  ZorphyValueDescriptor (referenced)
+package:zorphy_annotation/src/zorphy_field.dart (^3.9.6):
+  ZorphyField (referenced)
+package:zorphy_annotation/src/zorphy_wire_mode.dart (^3.9.6):
+  ZorphyWireMode (referenced)
+package:zuraffa_core/src/durable/module/zfa_module.dart (^8.0.0-dev.58):
+  ZfaBootstrapBuilder (referenced)
+  ZfaModule (referenced)
+package:zuraffa_core/src/durable/store/zfa_type_registry.dart (^8.0.0-dev.58):
+  ZfaTypeRegistry (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.58):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.58):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.58):
+  Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.58):
+  ZfaPlatformPort (referenced)
+package:zuraffa_core/src/runtime/service/zfa_compute_pool.dart (^8.0.0-dev.58):
+  ZfaComputePool (referenced)
+package:zuraffa_wasm_platform_interface/src/compiled_wasm_module.dart (^8.0.0-dev.60):
+  CompiledWasmModule (see above)
+package:zuraffa_wasm_platform_interface/src/isolate_compute_pool.dart (^8.0.0-dev.60):
+  IsolateComputePool (see above)
+package:zuraffa_wasm_platform_interface/src/platform_wasm_envelope.dart (^8.0.0-dev.60):
+  defaultWasmFailure (see above)
+  PlatformWasmEnvelope (see above)
+  ChannelInvoke (see above)
+  PlatformErrorMapper (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_engine.dart (^8.0.0-dev.60):
+  WasmEngine (see above)
+  WasmEngineException (see above)
+  WasmKind (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_exception.dart (^8.0.0-dev.60):
+  WasmException (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_isolate_runtime.dart (^8.0.0-dev.60):
+  WasmExecutionRequest (see above)
+  WasmIsolateRuntime (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_platform.dart (^8.0.0-dev.60):
+  IsolateWasmPlatform (see above)
+  ZuraffaWasmPlatform (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_port.dart (^8.0.0-dev.60):
+  WasmPort (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_port_support.dart (^8.0.0-dev.60):
+  decodeWasmValues (see above)
+  unloadWasmModule (see above)
+package:zuraffa_wasm_platform_interface/src/wasm_value.dart (^8.0.0-dev.60):
+  WasmF32 (see above)
+  WasmF64 (see above)
+  WasmI32 (see above)
+  WasmI64 (see above)
+  WasmValue (see above)
