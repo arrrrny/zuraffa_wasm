@@ -10,7 +10,6 @@ resolution: workspace
 
 environment:
   sdk: ^3.14.0
-  flutter: ">=3.41.0"
 
 dependencies:
   zuraffa_core: ^8.0.0-dev.58

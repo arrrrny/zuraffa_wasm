@@ -225,4 +225,8 @@ class _FixedClock implements ZfaClock {
 
   @override
   Future<void> sleep(Duration by) => Future<void>.delayed(by);
+
+  @override
+  Timer createTimer(Duration by, void Function() callback) =>
+      Timer(by, callback);
 }
