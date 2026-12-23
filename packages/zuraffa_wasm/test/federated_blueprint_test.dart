@@ -181,8 +181,15 @@ void main() {
         expect(start, isNot(-1), reason: 'ci.yml has no $job job');
         final end = ciText.indexOf(RegExp(r'\n  [a-z][a-z-]*:'), start + 1);
         final block = ciText.substring(start, end == -1 ? null : end);
-        expect(block, contains('dart pub get'), reason: job);
-        expect(block, contains('subosito/flutter-action@'), reason: job);
+        final flutterSetup = block.indexOf('subosito/flutter-action@');
+        final resolve = block.indexOf('dart pub get');
+        expect(flutterSetup, isNot(-1), reason: job);
+        expect(resolve, isNot(-1), reason: job);
+        expect(
+          flutterSetup,
+          lessThan(resolve),
+          reason: '$job resolves before Flutter is set up',
+        );
         expect(block, isNot(contains('dart-lang/setup-dart')), reason: job);
       }
     });
