@@ -26,3 +26,7 @@ jobs:
       auto-scope: true
       auto-workspace: true
       min-kill-rate: 100
+      # The auto scope is synthesized, so the equivalent-mutant proofs in
+      # mutation-scope.xml never reach the sweep: pass them as a global rules
+      # set (`-b` keeps the builtin rules a --rules document would drop).
+      engine-args: '-b -r mutation-exclusions.xml'
