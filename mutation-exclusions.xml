@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The equivalent-mutant proofs the auto scope cannot carry: with
+     --auto-scope the gate synthesizes its manifest, so mutation-scope.xml's
+     <exclude> block never reaches the sweep. The Mutation workflow passes
+     this document as a global rules set (`-b -r mutation-exclusions.xml`), so
+     every emitted subset keeps the proofs. mutation-scope.xml keeps its own
+     copy for the curated non-auto-scope sweep (`sip run mutation`). -->
+<mutations version="1.2">
+  <exclude>
+    <!-- Equivalent mutant: the typedef's positional parameter names are
+         documentation only (call sites pass positionally), so swapping
+         `code` and `message` cannot change behavior. -->
+    <regex pattern="typedef PlatformErrorMapper = AppFailure\? Function\(String code, String message\);"/>
+  </exclude>
+</mutations>

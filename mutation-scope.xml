@@ -1,16 +1,44 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The mutation gate's scope: the hand-written platform contract and the
-     channel envelope, the two files whose logic a mutant could silently
-     invert. The interpreter is excluded on purpose: its state machine is
-     covered by the runtime tests but is too wide for a 100% mutant gate in
-     one task; it is tracked as follow-up work in the PR. -->
+<!-- The mutation gate's diff baseline. The PR caller runs with
+     --auto-scope --auto-workspace, and the changed-file slice promotes every
+     discovered file this manifest does not list: a curated subset widened
+     every PR to a whole-workspace sweep (issue #11). Keep it equal to the
+     auto scope (`zmutation_gate sync --workspace`), interpreter included --
+     it is wide to grade, not a first-time promotion on every diff. -->
 <mutations version="1.2">
   <files>
-    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_platform.dart</file>
+    <file>packages/zuraffa_wasm/lib/src/wasm_call_config/wasm_call_config.dart</file>
+    <file>packages/zuraffa_wasm/lib/src/wasm_compiled_module/wasm_compiled_module.dart</file>
+    <file>packages/zuraffa_wasm/lib/src/wasm_module.dart</file>
+    <file>packages/zuraffa_wasm/lib/src/wasm_service.dart</file>
+    <file>packages/zuraffa_wasm_android/lib/src/android_wasm_channel.dart</file>
+    <file>packages/zuraffa_wasm_android/lib/src/android_wasm_failure.dart</file>
+    <file>packages/zuraffa_wasm_android/lib/src/android_wasm_port.dart</file>
+    <file>packages/zuraffa_wasm_ios/lib/src/ios_wasm_channel.dart</file>
+    <file>packages/zuraffa_wasm_ios/lib/src/ios_wasm_failure.dart</file>
+    <file>packages/zuraffa_wasm_ios/lib/src/ios_wasm_port.dart</file>
+    <file>packages/zuraffa_wasm_macos/lib/src/macos_wasm_channel.dart</file>
+    <file>packages/zuraffa_wasm_macos/lib/src/macos_wasm_failure.dart</file>
+    <file>packages/zuraffa_wasm_macos/lib/src/macos_wasm_port.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/compiled_wasm_module.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/isolate_compute_pool.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/platform_wasm_envelope.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_exception.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_isolate_runtime.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_platform.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_port.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_port_support.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_value.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/testing.dart</file>
   </files>
   <commands>
-    <command group="test">dart test -j 2 packages/zuraffa_wasm_platform_interface</command>
+    <command group="test">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_platform_interface">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_android">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_ios">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_macos">dart test -j 2</command>
   </commands>
   <exclude>
     <!-- Equivalent mutant: the typedef's positional parameter names are
