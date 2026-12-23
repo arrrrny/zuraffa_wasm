@@ -53,8 +53,14 @@ jobs:
           for package in packages/*/; do
             (cd "$package" && dart pub global run zuraffa_codegen:zfa tdd verify --branch)
           done
+      # The golden is the api_summary package's own dump (`api.txt` carries the
+      # environment and the whole exported surface), so the check runs that
+      # package per member rather than the legacy export-list script.
       - name: API golden
-        run: dart run tool/api_summary.dart --check
+        run: |
+          for package in packages/*/; do
+            (cd "$package" && dart run api_summary --check)
+          done
 
   coverage:
     name: Coverage floor
