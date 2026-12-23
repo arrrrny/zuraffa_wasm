@@ -1,11 +1,135 @@
-# Public API surface of package:zuraffa_wasm_platform_interface. One export per line.
-src/compiled_wasm_module.dart
-src/isolate_compute_pool.dart
-src/platform_wasm_envelope.dart
-src/wasm_engine.dart
-src/wasm_exception.dart
-src/wasm_isolate_runtime.dart
-src/wasm_port.dart
-src/wasm_platform.dart
-src/wasm_port_support.dart
-src/wasm_value.dart
+environment:
+  flutter: >=3.41.0
+  sdk: ^3.14.0
+package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart:
+  decodeWasmValues (function: Result<List<WasmValue>, AppFailure> Function(Result<Map<String, Object?>?, AppFailure>))
+  defaultWasmFailure (function: AppFailure Function(String, String))
+  unloadWasmModule (function: Result<void, AppFailure> Function(Result<Map<String, Object?>?, AppFailure>))
+  CompiledWasmModule (class extends Object):
+    new (const constructor: CompiledWasmModule Function({required int byteLength, required String id}))
+    byteLength (getter: int)
+    id (getter: String)
+  IsolateComputePool (class extends Object implements ZfaComputePool):
+    new (const constructor: IsolateComputePool Function({Duration timeout = Duration(seconds: 30)}))
+    timeout (getter: Duration)
+    run (method: Future<Result<O, AppFailure>> Function<I, O>(I, O Function(I), {ZfaContext? context}))
+  IsolateWasmPlatform (class extends ZuraffaWasmPlatform):
+    new (constructor: IsolateWasmPlatform Function({WasmIsolateRuntime runtime = WasmIsolateRuntime()}))
+    compiledModules (getter: Iterable<String>)
+    runtime (getter: WasmIsolateRuntime)
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  PlatformWasmEnvelope (class extends Object):
+    new (const constructor: PlatformWasmEnvelope Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, AppFailure? Function(String, String)? mapNativeError, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    mapNativeError (getter: AppFailure? Function(String, String)?)
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>, ZfaContext))
+  WasmEngine (class extends Object):
+    new (constructor: WasmEngine Function(List<int>, {int instructionBudget = 100000000}))
+    exports (getter: Iterable<String>)
+    instructionBudget (getter: int)
+    invoke (method: List<WasmValue> Function(String, List<WasmValue>))
+  WasmEngineException (class extends Object implements Exception):
+    new (const constructor: WasmEngineException Function(String, String))
+    code (getter: String)
+    message (getter: String)
+    toString (method: String Function())
+  WasmException (class extends Object implements Exception):
+    new (const constructor: WasmException Function(String, String, {required bool recoverable}))
+    code (getter: String)
+    message (getter: String)
+    recoverable (getter: bool)
+    toString (method: String Function())
+  WasmExecutionRequest (class extends Object):
+    new (const constructor: WasmExecutionRequest Function({List<WasmValue> args = [], required String export, required List<int> moduleBytes}))
+    args (getter: List<WasmValue>)
+    export (getter: String)
+    moduleBytes (getter: List<int>)
+  WasmF32 (class extends WasmValue):
+    new (const constructor: WasmF32 Function(double))
+    value (getter: double)
+  WasmF64 (class extends WasmValue):
+    new (const constructor: WasmF64 Function(double))
+    value (getter: double)
+  WasmI32 (class extends WasmValue):
+    new (const constructor: WasmI32 Function(int))
+    value (getter: int)
+  WasmI64 (class extends WasmValue):
+    new (const constructor: WasmI64 Function(BigInt))
+    value (getter: BigInt)
+  WasmIsolateRuntime (class extends Object):
+    new (const constructor: WasmIsolateRuntime Function({ZfaComputePool computePool = IsolateComputePool()}))
+    computePool (getter: ZfaComputePool)
+    execute (method: Future<Result<List<WasmValue>, AppFailure>> Function(WasmExecutionRequest, ZfaContext))
+  WasmKind (enum):
+    f32 (enum constant: WasmKind)
+    f64 (enum constant: WasmKind)
+    i32 (enum constant: WasmKind)
+    i64 (enum constant: WasmKind)
+    values (static const getter: List<WasmKind>)
+  WasmPort (class extends Object, abstract):
+    new (const constructor: WasmPort Function())
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+  WasmValue (class extends Object, sealed (immediate subtypes: WasmF32, WasmF64, WasmI32, WasmI64)):
+    decode (static method: WasmValue Function(Object?))
+    encode (method: Object Function())
+  ZuraffaWasmPlatform (class extends Object implements WasmPort, ZfaPlatformPort, abstract):
+    instance (static getter: ZuraffaWasmPlatform)
+    instance= (static setter: ZuraffaWasmPlatform)
+    resetForTesting (static method: Future<void> Function())
+    new (constructor: ZuraffaWasmPlatform Function())
+    dispose (method: Future<void> Function())
+  ChannelInvoke (type alias for FutureOr<Object?> Function(String, Map<String, Object?>))
+  PlatformErrorMapper (type alias for AppFailure? Function(String, String))
+package:zuraffa_wasm_platform_interface/testing.dart:
+  runZuraffaWasmPlatformConformance (function: Future<void> Function(ZuraffaWasmPlatform))
+  FakeZuraffaWasmPlatform (class extends ZuraffaWasmPlatform):
+    new (constructor: FakeZuraffaWasmPlatform Function())
+    disposeCount (getter: int)
+    disposeCount= (setter: int)
+    failure (getter: AppFailure?)
+    failure= (setter: AppFailure?)
+    invocations (getter: List<String>)
+    supported (getter: bool)
+    supported= (setter: bool)
+    values (getter: List<WasmValue>)
+    values= (setter: List<WasmValue>)
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  BigInt (referenced)
+  Duration (referenced)
+  Exception (referenced)
+  Iterable (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  bool (referenced)
+  double (referenced)
+  int (referenced)
+dart:typed_data:
+  Uint8List (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.58):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.58):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.58):
+  Result (referenced)
+package:zuraffa_core/src/runtime/platform/zfa_platform_port.dart (^8.0.0-dev.58):
+  ZfaPlatformPort (referenced)
+package:zuraffa_core/src/runtime/service/zfa_compute_pool.dart (^8.0.0-dev.58):
+  ZfaComputePool (referenced)

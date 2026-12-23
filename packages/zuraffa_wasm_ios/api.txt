@@ -1,4 +1,42 @@
-# Public API surface of package:zuraffa_wasm_ios. One export per line.
-src/ios_wasm_channel.dart
-src/ios_wasm_failure.dart
-src/ios_wasm_port.dart
+environment:
+  sdk: ^3.14.0
+package:zuraffa_wasm_ios/zuraffa_wasm_ios.dart:
+  mapIosWasmFailure (function: AppFailure Function(String, String))
+  IosWasmChannel (class extends Object):
+    new (const constructor: IosWasmChannel Function({required FutureOr<Object?> Function(String, Map<String, Object?>) invoke, Duration timeout = Duration(seconds: 30)}))
+    invoke (getter: FutureOr<Object?> Function(String, Map<String, Object?>))
+    timeout (getter: Duration)
+    call (method: Future<Result<Map<String, Object?>?, AppFailure>> Function(String, Map<String, Object?>, ZfaContext))
+  IosWasmPort (class extends ZuraffaWasmPlatform):
+    registerWith (static method: void Function({IosWasmChannel? channel}))
+    new (constructor: IosWasmPort Function({required IosWasmChannel channel}))
+    channel (getter: IosWasmChannel)
+    compile (method: Future<Result<CompiledWasmModule, AppFailure>> Function({required Uint8List bytes, required ZfaContext context, required String id}))
+    dispose (method: Future<void> Function())
+    invoke (method: Future<Result<List<WasmValue>, AppFailure>> Function({List<WasmValue> args = [], required ZfaContext context, required String export, required String id}))
+    isSupported (method: Future<Result<bool, AppFailure>> Function(ZfaContext))
+    unload (method: Future<Result<void, AppFailure>> Function({required ZfaContext context, required String id}))
+dart:async:
+  Future (referenced)
+  FutureOr (referenced)
+dart:core:
+  Duration (referenced)
+  List (referenced)
+  Map (referenced)
+  Object (referenced)
+  String (referenced)
+  bool (referenced)
+dart:typed_data:
+  Uint8List (referenced)
+package:zuraffa_core/src/runtime/context/zfa_context.dart (^8.0.0-dev.58):
+  ZfaContext (referenced)
+package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.58):
+  AppFailure (referenced)
+package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.58):
+  Result (referenced)
+package:zuraffa_wasm_platform_interface/src/compiled_wasm_module.dart (^8.0.0-dev.60):
+  CompiledWasmModule (referenced)
+package:zuraffa_wasm_platform_interface/src/wasm_platform.dart (^8.0.0-dev.60):
+  ZuraffaWasmPlatform (referenced)
+package:zuraffa_wasm_platform_interface/src/wasm_value.dart (^8.0.0-dev.60):
+  WasmValue (referenced)
