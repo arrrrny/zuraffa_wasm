@@ -33,7 +33,12 @@
     <file>packages/zuraffa_wasm_platform_interface/lib/testing.dart</file>
   </files>
   <commands>
-    <command group="test">dart test -j 2 packages/zuraffa_wasm_platform_interface</command>
+    <command group="test">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_platform_interface">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_android">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_ios">dart test -j 2</command>
+    <command group="test" working-directory="packages/zuraffa_wasm_macos">dart test -j 2</command>
   </commands>
   <exclude>
     <!-- Equivalent mutant: the typedef's positional parameter names are

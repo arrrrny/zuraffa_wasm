@@ -7,14 +7,19 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 void main() {
-  test('mutation-scope.xml lists exactly the auto-discovered scope', () {
-    final gate = Process.runSync('dart', <String>[
-      'run',
-      'zuraffa_mutation_gate:zmutation_gate',
-      '--auto-scope',
-      '--auto-workspace',
-      '--list-scope',
-    ]);
+  test('mutation-scope.xml lists exactly the auto-discovered scope', () async {
+    final gate =
+        await Process.run('dart', <String>[
+          'run',
+          'zuraffa_mutation_gate:zmutation_gate',
+          '--auto-scope',
+          '--auto-workspace',
+          '--list-scope',
+        ]).timeout(
+          const Duration(minutes: 2),
+          onTimeout: () =>
+              fail('zmutation_gate --list-scope did not finish in 2m'),
+        );
     expect(gate.exitCode, 0, reason: '${gate.stdout}${gate.stderr}');
     // The listing carries the gate's log lines beside one path per file.
     final discovered = (gate.stdout as String)
