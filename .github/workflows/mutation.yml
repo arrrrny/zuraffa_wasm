@@ -13,9 +13,20 @@ permissions:
 jobs:
   mutation:
     name: Mutation gate
-    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@307f82a64a13cbc416cf598f87831ad7ec0a4779
+    # v0.18.6's aggregate job requests `statuses: write` for its optional
+    # certification status even when `certify` is false, and a nested job can
+    # never widen what its caller granted: without this the whole run dies at
+    # startup ("The nested job 'aggregate' is requesting 'statuses: write'").
+    permissions:
+      contents: read
+      statuses: write
+    uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@0a85bef9d41edf92c3102b32324e021ce103e410
     with:
       mode: diff
       auto-scope: true
       auto-workspace: true
       min-kill-rate: 100
+      # The auto scope is synthesized, so the equivalent-mutant proofs in
+      # mutation-scope.xml never reach the sweep: pass them as a global rules
+      # set (`-b` keeps the builtin rules a --rules document would drop).
+      engine-args: '-b -r mutation-exclusions.xml'
