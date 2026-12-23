@@ -13,6 +13,13 @@ permissions:
 jobs:
   mutation:
     name: Mutation gate
+    # v0.18.6's aggregate job requests `statuses: write` for its optional
+    # certification status even when `certify` is false, and a nested job can
+    # never widen what its caller granted: without this the whole run dies at
+    # startup ("The nested job 'aggregate' is requesting 'statuses: write'").
+    permissions:
+      contents: read
+      statuses: write
     uses: arrrrny/zuraffa_mutation_gate/.github/workflows/reusable-mutation.yml@0a85bef9d41edf92c3102b32324e021ce103e410
     with:
       mode: diff
