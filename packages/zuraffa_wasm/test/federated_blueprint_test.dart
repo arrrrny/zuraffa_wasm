@@ -167,6 +167,61 @@ void main() {
       expect(mutationText, contains('auto-workspace: true'));
     });
 
+    test('every CI job that resolves the workspace sets Flutter up', () {
+      final ciText = File('${root.path}/.github/workflows/ci.yml')
+          .readAsStringSync();
+
+      // A workspace member declares a Flutter SDK floor for its plugin
+      // manifest, so pub refuses a Dart-only SDK: "Because
+      // zuraffa_wasm_platform_interface requires the Flutter SDK, version
+      // solving failed." Every job running `dart pub get` must set Flutter up
+      // first (the federated reusable caller does so at its pinned revision).
+      for (final job in const ['proof', 'coverage']) {
+        final start = ciText.indexOf('\n  $job:');
+        expect(start, isNot(-1), reason: 'ci.yml has no $job job');
+        final end = ciText.indexOf(RegExp(r'\n  [a-z][a-z-]*:'), start + 1);
+        final block = ciText.substring(start, end == -1 ? null : end);
+        final flutterSetup = block.indexOf('subosito/flutter-action@');
+        final resolve = block.indexOf('dart pub get');
+        expect(flutterSetup, isNot(-1), reason: job);
+        expect(resolve, isNot(-1), reason: job);
+        expect(
+          flutterSetup,
+          lessThan(resolve),
+          reason: '$job resolves before Flutter is set up',
+        );
+        expect(block, isNot(contains('dart-lang/setup-dart')), reason: job);
+      }
+    });
+
+    test('the Flutter SDK floors are coherent with the Dart floor', () {
+      // Flutter 3.41 ships Dart 3.11, which cannot satisfy the workspace's
+      // Dart ^3.14.0 floor (zuraffa_core's own floor), so the app-facing
+      // package's Flutter floor must be a release that ships Dart >=3.14:
+      // Flutter >=3.50.
+      final appPubspec = File('${app.path}/pubspec.yaml').readAsStringSync();
+      final flutterFloor = RegExp(r'flutter:\s*"[>=^]*([0-9]+)\.([0-9]+)\.')
+          .firstMatch(appPubspec);
+      expect(
+        flutterFloor,
+        isNotNull,
+        reason: 'the plugin manifest needs a Flutter SDK floor to publish',
+      );
+      final major = int.parse(flutterFloor!.group(1)!);
+      final minor = int.parse(flutterFloor.group(2)!);
+      expect(
+        major > 3 || (major == 3 && minor >= 50),
+        isTrue,
+        reason: 'Flutter $major.$minor ships Dart older than ^3.14.0',
+      );
+
+      // The platform interface is kernel-only pure Dart: it declares no
+      // Flutter SDK requirement.
+      final interfacePubspec = File('${platformInterface.path}/pubspec.yaml')
+          .readAsStringSync();
+      expect(interfacePubspec, isNot(contains('flutter:')));
+    });
+
     test('every @Zorphy archetype has its committed generated part', () {
       final declarations = Directory('${app.path}/lib')
           .listSync(recursive: true)

@@ -1,5 +1,4 @@
 environment:
-  flutter: >=3.41.0
   sdk: ^3.14.0
 package:zuraffa_wasm_platform_interface/zuraffa_wasm_platform_interface.dart:
   decodeWasmValues (function: Result<List<WasmValue>, AppFailure> Function(Result<Map<String, Object?>?, AppFailure>))

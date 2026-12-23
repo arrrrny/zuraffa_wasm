@@ -642,7 +642,7 @@ packages:
     source: hosted
     version: "1.2.2"
   test:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: test
       sha256: "832518d26b7dd905f033a88a98b27d1dcdccbe033cb67503a4f6b944ca4f042c"
@@ -738,7 +738,7 @@ packages:
     source: hosted
     version: "6.4.0"
   xml:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
       name: xml
       sha256: e50aca797a31e0cc84de6fad87088c28adc6ea9f0cc41528c4218024e2253f59
@@ -819,4 +819,4 @@ packages:
     version: "2.0.4"
 sdks:
   dart: ">=3.14.0 <4.0.0"
-  flutter: ">=3.41.0"
+  flutter: ">=3.50.0"

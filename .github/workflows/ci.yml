@@ -18,7 +18,10 @@ concurrency:
 jobs:
   federated:
     name: Federated plugin gate
-    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@ba8f16f102faf6d387cc3796a2cd63a01570e3f4
+    # The gate sets Flutter up before `dart pub get` (zuraffa_ci#147): a
+    # federated workspace has Flutter-constrained members, so a Dart-only
+    # SDK cannot resolve it.
+    uses: arrrrny/zuraffa_ci/.github/workflows/reusable-federated-plugin.yml@38a59cf360fe0707c11de4d428e3c3a7c0cc2168
     with:
       test-concurrency: 2
 
@@ -30,9 +33,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      # Flutter ships Dart, and the workspace has a Flutter-constrained member
+      # (the plugin manifest's SDK floor): pub refuses a Dart-only SDK.
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
         with:
-          sdk: stable
+          channel: stable
       - name: Resolve
         run: dart pub get
       # zfa is the fleet CLI; the exact codegen version is pinned here and run
@@ -48,8 +53,14 @@ jobs:
           for package in packages/*/; do
             (cd "$package" && dart pub global run zuraffa_codegen:zfa tdd verify --branch)
           done
+      # The golden is the api_summary package's own dump (`api.txt` carries the
+      # environment and the whole exported surface), so the check runs that
+      # package per member rather than the legacy export-list script.
       - name: API golden
-        run: dart run tool/api_summary.dart --check
+        run: |
+          for package in packages/*/; do
+            (cd "$package" && dart run api_summary --check)
+          done
 
   coverage:
     name: Coverage floor
@@ -61,9 +72,11 @@ jobs:
       COVERAGE_MIN: 66
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+      # Flutter ships Dart, and the workspace has a Flutter-constrained member
+      # (the plugin manifest's SDK floor): pub refuses a Dart-only SDK.
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
         with:
-          sdk: stable
+          channel: stable
       - name: Resolve
         run: dart pub get
       - name: Coverage gate (per package)
