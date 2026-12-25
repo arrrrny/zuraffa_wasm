@@ -34,9 +34,9 @@ package:zuraffa_core/src/runtime/failure/app_failure.dart (^8.0.0-dev.58):
   AppFailure (referenced)
 package:zuraffa_core/src/runtime/failure/result.dart (^8.0.0-dev.58):
   Result (referenced)
-package:zuraffa_wasm_platform_interface/src/compiled_wasm_module.dart (^8.0.0-dev.63):
+package:zuraffa_wasm_platform_interface/src/compiled_wasm_module.dart (^8.0.0-dev.66):
   CompiledWasmModule (referenced)
-package:zuraffa_wasm_platform_interface/src/wasm_platform.dart (^8.0.0-dev.63):
+package:zuraffa_wasm_platform_interface/src/wasm_platform.dart (^8.0.0-dev.66):
   ZuraffaWasmPlatform (referenced)
-package:zuraffa_wasm_platform_interface/src/wasm_value.dart (^8.0.0-dev.63):
+package:zuraffa_wasm_platform_interface/src/wasm_value.dart (^8.0.0-dev.66):
   WasmValue (referenced)
