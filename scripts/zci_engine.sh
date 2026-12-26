@@ -5,7 +5,7 @@
 #
 #   . "$(dirname "$0")/zci_engine.sh"
 #   zci_engine_guard || exit 1
-#   exec dart pub global run zuraffa_ci:zci "$@"
+#   exec dart pub global run zuraffa_ci:local_ci "$@"
 #
 # The pin is ZURAFFA_CI_VERSION, a pub version constraint (default ^1.5.7).
 # `zci_engine_guard` activates the pin whenever the activated engine does not
