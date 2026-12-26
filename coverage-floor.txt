@@ -1,0 +1,24 @@
+# coverage-floor.txt — fail-closed, ratchet-only line-coverage floor for
+# packages/zuraffa_wasm (the repo namesake and the only package with the
+# *.zorphy.dart generated files this issue names to exclude).
+#
+# "lib/" = packages/zuraffa_wasm/lib. Measured 2026-12-26 with the repo's
+# `zci coverage` (zuraffa_ci), `--lib lib`, with *.g.dart / *.zorphy.dart /
+# *.g.theme.dart exempted (those generated files are excluded from the measured
+# set). The package uses the Dart `test` package and `dart test --coverage` emits
+# no json in a workspace member, so the measurement engine is `zci coverage` —
+# the same tool the repo's CI uses (a brief-sanctioned alternative). See the PR
+# body for the full evidence and the adaptation.
+#
+# Ratchet-only: the floor equals the measured value and may only be lowered by a
+# fresh measurement, never raised by hand. CI (.github/workflows/ci.yml,
+# "Committed coverage floor" step) fails when coverage/lcov.info is missing or
+# empty, has total == 0, or drops below floor_percent (truncated to 2 decimals,
+# per the issue's rigid step 2).
+floor_percent: 90.27
+covered_lines: 65
+total_lines: 72
+raw_percent: 90.277778
+measured_commit: 5b41ee1
+os: Debian GNU/Linux 13 (trixie) (ubuntu-latest is Linux; pure-Dart line coverage is OS-independent)
+measured_at: 2026-12-26

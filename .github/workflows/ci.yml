@@ -65,7 +65,7 @@ jobs:
   coverage:
     name: Coverage floor
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       # The floor is the ubuntu-latest measurement of this workspace, rounded
       # down: `zci coverage` per package, minimum over the members.
@@ -86,3 +86,45 @@ jobs:
             (cd "$package" && dart run zuraffa_ci:zci coverage --min "$COVERAGE_MIN" --test-concurrency 2)
             echo "::endgroup::"
           done
+      - name: Committed coverage floor (fail-closed, packages/zuraffa_wasm)
+        # Measures packages/zuraffa_wasm/lib/ (generated *.g.dart/*.zorphy.dart/
+        # *.g.theme.dart excluded) and fails when coverage/lcov.info is missing or
+        # empty, has total == 0, or drops below coverage-floor.txt (ratchet-only).
+        run: |
+          set -euo pipefail
+          PKG=packages/zuraffa_wasm
+          FLOOR_FILE=coverage-floor.txt
+          RAW_LCOV="$(mktemp)"
+          GRADED_LCOV=coverage/lcov.info
+          mkdir -p coverage
+          # 1. Measure the package (lib/, generated exempt) with the repo's zci
+          #    coverage (`dart test --coverage` emits no json in a workspace member;
+          #    zci is what the repo's CI uses). --min 0: this step owns the floor
+          #    check in step 3, so a green run here only means the suite is green
+          #    and the lcov was produced.
+          ( cd "$PKG" && dart run zuraffa_ci:zci coverage \
+              --lib lib --min 0 --test-concurrency 2 \
+              --exempt-file '**/*.g.dart' \
+              --exempt-file '**/*.zorphy.dart' \
+              --exempt-file '**/*.g.theme.dart' \
+              --lcov "$RAW_LCOV" )
+          # 2. Grade: drop generated SF records -> the graded coverage/lcov.info
+          awk '
+            /^SF:/ { gen = ($0 ~ /\.(g\.dart|zorphy\.dart|g\.theme\.dart)$/); if (!gen) print $0; next }
+            { if (!gen) print $0 }
+          ' "$RAW_LCOV" > "$GRADED_LCOV"
+          # 3. Fail-closed guards (issue rigid step 3)
+          [ -s "$GRADED_LCOV" ] || { echo "::error file=$GRADED_LCOV::coverage/lcov.info missing or empty"; exit 1; }
+          read -r TOTAL COVERED < <(awk '
+            /^LF:/ { split($0,a,":"); lf+=a[2] }
+            /^LH:/ { split($0,a,":"); lh+=a[2] }
+            END { print lf+0, lh+0 }
+          ' "$GRADED_LCOV")
+          [ "$TOTAL" -gt 0 ] || { echo "::error::coverage/lcov.info total == 0"; exit 1; }
+          FLOOR="$(sed -n 's/^floor_percent:[[:space:]]*//p' "$FLOOR_FILE" | head -n1)"
+          [ -n "$FLOOR" ] || { echo "::error::could not parse floor_percent from $FLOOR_FILE"; exit 1; }
+          awk -v c="$COVERED" -v t="$TOTAL" -v f="$FLOOR" 'BEGIN {
+            p = int(c/t*10000)/100;
+            printf "coverage: %d/%d lines = %s%% (floor %s%%)\n", c, t, p, f;
+            if (p + 0 < f + 0) { printf "::error::coverage %s%% is below floor %s%%\n", p, f; exit 1 }
+          }'
