@@ -24,6 +24,10 @@
     <file>packages/zuraffa_wasm_platform_interface/lib/src/isolate_compute_pool.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/platform_wasm_envelope.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine/wasm_types.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine/wasm_decoder.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine/wasm_executor.dart</file>
+    <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_engine/wasm_numeric.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_exception.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_isolate_runtime.dart</file>
     <file>packages/zuraffa_wasm_platform_interface/lib/src/wasm_platform.dart</file>
