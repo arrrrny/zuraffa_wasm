@@ -108,14 +108,14 @@ done
 
 | ID | Package / Barrel | Feature Area | Public Surface | Core Assertions | Status |
 | -- | ---------------- | ------------ | -------------- | --------------- | ------ |
-| REQ-01 | `zuraffa_wasm` / `zuraffa_wasm.dart` | Zorphy v3 WASM config & compiled module archetypes | `WasmCallConfig`, `WasmCompiledModule` (+ 9 companions) | Wire round-trip, `copyWith`, patch, mock data, lenses/fields & equality | PENDING |
-| REQ-02 | `zuraffa_wasm` / `zuraffa_wasm.dart` | `WasmModule`, `WasmService` & `UnwiredWasmPort` | `WasmModule`, `WasmService`, `UnwiredWasmPort` | `UnwiredWasmPort` returns typed failure; module start/stop lifecycle | PENDING |
-| REQ-03 | `zuraffa_wasm_platform_interface` / `zuraffa_wasm_platform_interface.dart` | Value types, engine, exceptions & helpers | `CompiledWasmModule`, `WasmEngine`, `WasmEngineException`, `WasmKind`, `WasmException`, `WasmExecutionRequest`, `WasmValue`, `WasmI32`, `WasmI64`, `WasmF32`, `WasmF64`, `decodeWasmValues`, `unloadWasmModule` | Exhaustive `WasmValue`/`WasmKind` round-trip, decode errors, unload helper | PENDING |
-| REQ-04 | `zuraffa_wasm_platform_interface` / `zuraffa_wasm_platform_interface.dart` | Channel envelope, error mapper, isolate pool & default platform | `IsolateComputePool`, `ChannelInvoke`, `PlatformErrorMapper`, `PlatformWasmEnvelope`, `defaultWasmFailure`, `WasmIsolateRuntime`, `WasmPort`, `ZuraffaWasmPlatform`, `IsolateWasmPlatform` | Mid-flight `ZfaContext` cancel/timeout, `defaultWasmFailure` taxonomy, isolate execution | PENDING |
-| REQ-05 | `zuraffa_wasm_platform_interface` / `testing.dart` | Platform conformance suite | `FakeZuraffaWasmPlatform`, `runZuraffaWasmPlatformConformance` | Conformance suite passes on `FakeZuraffaWasmPlatform` and adapter fakes | PENDING |
-| REQ-06 | `zuraffa_wasm_android` / `zuraffa_wasm_android.dart` | Android adapter offline | `AndroidWasmChannel`, `mapAndroidWasmFailure`, `AndroidWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PENDING |
-| REQ-07 | `zuraffa_wasm_ios` / `zuraffa_wasm_ios.dart` | iOS adapter offline | `IosWasmChannel`, `mapIosWasmFailure`, `IosWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PENDING |
-| REQ-08 | `zuraffa_wasm_macos` / `zuraffa_wasm_macos.dart` | macOS adapter offline | `MacosWasmChannel`, `mapMacosWasmFailure`, `MacosWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PENDING |
+| REQ-01 | `zuraffa_wasm` / `zuraffa_wasm.dart` | Zorphy v3 WASM config & compiled module archetypes | `WasmCallConfig`, `WasmCompiledModule` (+ 9 companions) | Wire round-trip, `copyWith`, patch, mock data, lenses/fields & equality | PASS |
+| REQ-02 | `zuraffa_wasm` / `zuraffa_wasm.dart` | `WasmModule`, `WasmService` & `UnwiredWasmPort` | `WasmModule`, `WasmService`, `UnwiredWasmPort` | `UnwiredWasmPort` returns typed failure; module start/stop lifecycle | WORKAROUND(#32) |
+| REQ-03 | `zuraffa_wasm_platform_interface` / `zuraffa_wasm_platform_interface.dart` | Value types, engine, exceptions & helpers | `CompiledWasmModule`, `WasmEngine`, `WasmEngineException`, `WasmKind`, `WasmException`, `WasmExecutionRequest`, `WasmValue`, `WasmI32`, `WasmI64`, `WasmF32`, `WasmF64`, `decodeWasmValues`, `unloadWasmModule` | Exhaustive `WasmValue`/`WasmKind` round-trip, decode errors, unload helper | PASS |
+| REQ-04 | `zuraffa_wasm_platform_interface` / `zuraffa_wasm_platform_interface.dart` | Channel envelope, error mapper, isolate pool & default platform | `IsolateComputePool`, `ChannelInvoke`, `PlatformErrorMapper`, `PlatformWasmEnvelope`, `defaultWasmFailure`, `WasmIsolateRuntime`, `WasmPort`, `ZuraffaWasmPlatform`, `IsolateWasmPlatform` | Mid-flight `ZfaContext` cancel/timeout, `defaultWasmFailure` taxonomy, isolate execution | PASS |
+| REQ-05 | `zuraffa_wasm_platform_interface` / `testing.dart` | Platform conformance suite | `FakeZuraffaWasmPlatform`, `runZuraffaWasmPlatformConformance` | Conformance suite passes on `FakeZuraffaWasmPlatform` and adapter fakes | PASS |
+| REQ-06 | `zuraffa_wasm_android` / `zuraffa_wasm_android.dart` | Android adapter offline | `AndroidWasmChannel`, `mapAndroidWasmFailure`, `AndroidWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PASS |
+| REQ-07 | `zuraffa_wasm_ios` / `zuraffa_wasm_ios.dart` | iOS adapter offline | `IosWasmChannel`, `mapIosWasmFailure`, `IosWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PASS |
+| REQ-08 | `zuraffa_wasm_macos` / `zuraffa_wasm_macos.dart` | macOS adapter offline | `MacosWasmChannel`, `mapMacosWasmFailure`, `MacosWasmPort` | `registerWith(channel: ...)`, `isSupported`/`compile`/error mapping, null channel no-op | PASS |
 
 ### REQ-01: Zorphy v3 WASM Config & Compiled Module Archetypes
 
@@ -236,3 +236,4 @@ Appended in real time by `package-example-build` whenever a real package or ecos
 
 | Req ID | Owning Repo | Misfire Summary | Issue (`/oracle-create-issue`) | Workaround / Status |
 | ------ | ----------- | --------------- | ------------------------------ | ------------------- |
+| REQ-02 | `arrrrny/zuraffa_wasm` | `default_package` endorsements lack `flutter.plugin.platforms` metadata in sibling packages | https://github.com/arrrrny/zuraffa_wasm/issues/32 | WORKAROUND(#32): documented 3 expected plugin-resolver warnings in `example_verification_test.dart`; see `.workarounds/federated-plugin-metadata/workaround.md` |

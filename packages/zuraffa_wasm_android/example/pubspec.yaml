@@ -1,0 +1,20 @@
+name: zuraffa_wasm_android_example
+description: Self-verifying runnable example for zuraffa_wasm_android.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_wasm_android:
+    path: ../
+  zuraffa_wasm_platform_interface:
+    path: ../../zuraffa_wasm_platform_interface
+
+dev_dependencies:
+  lints: ^6.1.0
+
+dependency_overrides:
+  zuraffa_wasm_platform_interface:
+    path: ../../zuraffa_wasm_platform_interface
