@@ -1,4 +1,5 @@
 name: zuraffa_wasm_example
+resolution: workspace
 description: Self-verifying Flutter example for zuraffa_wasm.
 publish_to: none
 
@@ -12,15 +13,10 @@ dependencies:
   material_ui: ^1.14.0
   zuraffa_core: ^8.0.0-dev.58
   zuraffa_wasm:
-    path: ../
   zuraffa_wasm_android:
-    path: ../../zuraffa_wasm_android
   zuraffa_wasm_ios:
-    path: ../../zuraffa_wasm_ios
   zuraffa_wasm_macos:
-    path: ../../zuraffa_wasm_macos
   zuraffa_wasm_platform_interface:
-    path: ../../zuraffa_wasm_platform_interface
 
 dev_dependencies:
   flutter_lints: ^6.0.0
