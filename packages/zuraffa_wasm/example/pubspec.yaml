@@ -29,13 +29,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-dependency_overrides:
-  zuraffa_wasm_android:
-    path: ../../zuraffa_wasm_android
-  zuraffa_wasm_ios:
-    path: ../../zuraffa_wasm_ios
-  zuraffa_wasm_macos:
-    path: ../../zuraffa_wasm_macos
-  zuraffa_wasm_platform_interface:
-    path: ../../zuraffa_wasm_platform_interface
