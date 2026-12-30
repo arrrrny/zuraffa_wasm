@@ -1,11 +1,13 @@
-# zuraffa_wasm
+# zuraffa_wasm Example
 
-Example and usage documentation for `zuraffa_wasm`.
+Pub.dev-compliant, offline Flutter example for `zuraffa_wasm` covering
+`REQ-01..REQ-02` (**5 / 5** primary symbols + **9** Zorphy companion surfaces)
+and wiring sibling federated packages via local relative `path:` dependencies.
 
-```dart
-import 'package:zuraffa_wasm/zuraffa_wasm.dart';
-
-void main() {
-  // zuraffa_wasm entrypoint
-}
+```bash
+cd packages/zuraffa_wasm/example
+flutter pub get
+dart format --output=none --set-exit-if-changed .
+flutter analyze --fatal-infos
+flutter test --concurrency=2 test/example_verification_test.dart
 ```
