@@ -7,16 +7,18 @@ on:
   push:
     branches: [master, main]
   pull_request:
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   federated:
+    if: github.event.action != 'closed'
     name: Federated plugin gate
     # The gate sets Flutter up before `dart pub get` (zuraffa_ci#147): a
     # federated workspace has Flutter-constrained members, so a Dart-only
@@ -26,6 +28,7 @@ jobs:
       test-concurrency: 2
 
   proof:
+    if: github.event.action != 'closed'
     name: Proof and TDD evidence
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -63,6 +66,7 @@ jobs:
           done
 
   coverage:
+    if: github.event.action != 'closed'
     name: Coverage floor
     runs-on: ubuntu-latest
     timeout-minutes: 30
