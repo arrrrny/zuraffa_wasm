@@ -11,7 +11,7 @@ environment:
   sdk: ^3.14.0
 
 dependencies:
-  zuraffa_core: ^8.0.0-dev.58
+  zuraffa_core: ^8.0.0-dev.72
   zuraffa_wasm_platform_interface: ^8.0.0-dev.72
 
 dev_dependencies:
