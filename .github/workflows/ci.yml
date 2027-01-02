@@ -64,7 +64,8 @@ jobs:
             'dependency_overrides:' \
             '  zuraffa_core: 8.0.0-dev.72' > "$TMP/pubspec.yaml"
           dart pub get --directory="$TMP"
-          ( cd "$TMP" && dart compile exe "$(dart pub cache dir)/hosted/pub.dev/zuraffa_codegen-8.0.0-dev.51/bin/zfa.dart" -o "$TMP/zfa" )
+          ZFA_ROOT="$(python3 -c "import json,urllib.parse; pc=json.load(open('$TMP/.dart_tool/package_config.json')); r=[p['rootUri'] for p in pc['packages'] if p['name']=='zuraffa_codegen'][0]; print(urllib.parse.urlparse(r).path if r.startswith('file:') else r)")"
+          ( cd "$TMP" && dart compile exe "$ZFA_ROOT/bin/zfa.dart" -o "$TMP/zfa" )
           echo "ZFA_BIN=$TMP/zfa" >> "$GITHUB_ENV"
       - name: Proof chain
         run: |
