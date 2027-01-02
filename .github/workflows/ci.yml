@@ -43,18 +43,39 @@ jobs:
           channel: stable
       - name: Resolve
         run: dart pub get
-      # zfa is the fleet CLI; the exact codegen version is pinned here and run
-      # through `dart pub global run` so the step needs no PATH setup.
-      - name: Activate zfa
-        run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
+      # zu... codegen is pinned to 8.0.0-dev.51 and compiles against zuraffa_core.
+      # zuraffa_core 8.0.0-dev.75+ re-exports zorphy_annotation's `Field`,
+      # which collides with code_builder's `Field` in
+      # zuraffa_codegen/self_host/testing_factory.dart (every zu... codegen
+      # through 8.0.0-dev.79), so a global activate -- which floats zuraffa_core
+      # to 8.0.0-dev.80 -- cannot build the CLI. Build zfa against the repo's
+      # locked zuraffa_core 8.0.0-dev.72 (which hides `Field`) in an isolated
+      # resolution and run that binary. A workspace dev_dependency is not an
+      # option: zuraffa_codegen needs equatable 3 while hooksman needs 2.
+      - name: Build zfa (zuraffa_core 72)
+        run: |
+          TMP="$(mktemp -d)"
+          printf '%s\n' \
+            'name: zfa_build' \
+            'environment:' \
+            '  sdk: ^3.14.0' \
+            'dependencies:' \
+            '  zuraffa_codegen: 8.0.0-dev.51' \
+            'dependency_overrides:' \
+            '  zuraffa_core: 8.0.0-dev.72' > "$TMP/pubspec.yaml"
+          dart pub get --directory="$TMP"
+          ZFA_ROOT="$(python3 -c "import json,urllib.parse; pc=json.load(open('$TMP/.dart_tool/package_config.json')); r=[p['rootUri'] for p in pc['packages'] if p['name']=='zuraffa_codegen'][0]; print(urllib.parse.urlparse(r).path if r.startswith('file:') else r)")"
+          ( cd "$TMP" && dart compile exe "$ZFA_ROOT/bin/zfa.dart" -o "$TMP/zfa" )
+          echo "ZFA_BIN=$TMP/zfa" >> "$GITHUB_ENV"
       - name: Proof chain
-        run: dart pub global run zuraffa_codegen:zfa proof check
+        run: |
+          "$ZFA_BIN" proof check
       # The audit pairs lib/ with test/ relative to the package it runs in,
       # so a single workspace-root run would prove nothing: run it per member.
       - name: TDD evidence
         run: |
           for package in packages/*/; do
-            (cd "$package" && dart pub global run zuraffa_codegen:zfa tdd verify --branch)
+            (cd "$package" && "$ZFA_BIN" tdd verify --branch)
           done
       # The golden is the api_summary package's own dump (`api.txt` carries the
       # environment and the whole exported surface), so the check runs that

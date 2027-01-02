@@ -13,6 +13,16 @@ environment:
   # with Dart 3.14 (3.41 ships Dart 3.11).
   flutter: ">=3.50.0"
 
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: zuraffa_wasm_android
+      ios:
+        default_package: zuraffa_wasm_ios
+      macos:
+        default_package: zuraffa_wasm_macos
+
 dependencies:
   zorphy_annotation: ^3.11.8
   zuraffa_core: ^8.0.0-dev.72
@@ -35,19 +45,3 @@ topics:
   - wasm
   - clean-architecture
   - zuraffa
-
-flutter:
-  plugin:
-    # Blueprint metadata: the implementation packages are pure-Dart ports
-    # over an injected channel (no native plugin shell yet), so the Flutter
-    # tool cannot resolve these endorsements into a registered
-    # implementation. The native `flutter: plugin:` sections land with the
-    # native shell; until then the isolate runtime is the default and the app
-    # injects the adapter port itself.
-    platforms:
-      android:
-        default_package: zuraffa_wasm_android
-      ios:
-        default_package: zuraffa_wasm_ios
-      macos:
-        default_package: zuraffa_wasm_macos
