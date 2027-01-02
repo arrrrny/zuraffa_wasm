@@ -2,6 +2,7 @@ name: zuraffa_wasm_example
 resolution: workspace
 description: Self-verifying Flutter example for zuraffa_wasm.
 publish_to: none
+version: 8.0.0-dev.66
 
 environment:
   sdk: ^3.14.0
