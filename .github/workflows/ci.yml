@@ -42,8 +42,12 @@ jobs:
         run: dart pub get
       # zfa is the fleet CLI; the exact codegen version is pinned here and run
       # through `dart pub global run` so the step needs no PATH setup.
+      # dev.51 cannot self-host-build against today's pub.dev resolution
+      # (zuraffa_core 8.0.0-dev.75+ re-exports zorphy_annotation's `Field`
+      # unqualified — arrrrny/zuraffa_codegen#2676); dev.80 carries the
+      # published `hide Field` fix and builds cleanly.
       - name: Activate zfa
-        run: dart pub global activate zuraffa_codegen 8.0.0-dev.51
+        run: dart pub global activate zuraffa_codegen 8.0.0-dev.80
       - name: Proof chain
         run: dart pub global run zuraffa_codegen:zfa proof check
       # The audit pairs lib/ with test/ relative to the package it runs in,

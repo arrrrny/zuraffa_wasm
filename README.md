@@ -34,7 +34,7 @@ lockstep `8.0.0-dev.*` version.
 
 ```sh
 dart pub get
-dart test -j 2 packages     # the workspace suite (concurrency capped at 2)
+dart run zuraffa_ci:zci workspace all --test-concurrency 2  # the workspace suite: format, analyze, test per member (Flutter members run under flutter test)
 dart analyze --fatal-infos
 ```
 
