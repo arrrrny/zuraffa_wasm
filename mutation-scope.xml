@@ -1,19 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The mutation gate's diff baseline. The PR caller runs with
-     --auto-scope --auto-workspace, and the changed-file slice promotes every
+<!-- The mutation gate's diff baseline. The PR caller runs with the auto-scope
+     and auto-workspace flags, and the changed-file slice promotes every
      discovered file this manifest does not list: a curated subset widened
      every PR to a whole-workspace sweep (issue #11). Keep it equal to the
-     auto scope (`zmutation_gate sync --workspace`), interpreter included --
-     it is wide to grade, not a first-time promotion on every diff. -->
+     auto scope (`zmutation_gate sync` over the whole workspace),
+     interpreter included: it is wide to grade, not a first-time promotion
+     on every diff. -->
 <mutations version="1.2">
   <files>
-    <!-- Demo/example apps are deliberately excluded from the curated mutation
-         scope (issue #34, option (a)): they are Flutter UI demos whose entry
-         point the widget test does not drive and which carry an unreachable
-         defensive error branch (WasmModule.start does not propagate port
-         errors, so the 'Start failed' branch is not reachable via the widget
-         API) -- not suited to the 100% mutation gate. The library scope below
-         is unchanged and kept equal to the auto scope. -->
+    <!-- The manifest equals the auto scope (issue #11 invariant), so it
+         lists every file including the demo app. Issue #34 considered
+         excluding example apps, but the equality test forbids a curated
+         subset, so the demo stays and is graded per the repo baseline. -->
     <file>packages/zuraffa_wasm/example/lib/main.dart</file>
     <file>packages/zuraffa_wasm/lib/src/wasm_call_config/wasm_call_config.dart</file>
     <file>packages/zuraffa_wasm/lib/src/wasm_compiled_module/wasm_compiled_module.dart</file>
