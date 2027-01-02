@@ -13,6 +13,16 @@ environment:
   # with Dart 3.14 (3.41 ships Dart 3.11).
   flutter: ">=3.50.0"
 
+flutter:
+  plugin:
+    platforms:
+      android:
+        default_package: zuraffa_wasm_android
+      ios:
+        default_package: zuraffa_wasm_ios
+      macos:
+        default_package: zuraffa_wasm_macos
+
 dependencies:
   zorphy_annotation: ^3.11.8
   zuraffa_core: ^8.0.0-dev.72
