@@ -1,6 +1,8 @@
-// The release guard for the federated blueprint (ZFA019): the endorsements,
-// the kernel-only platform interface, family lockstep, module teardown and
-// the hardened launch CI are pinned here so a release cannot regress them.
+// The release guard for the federated blueprint (ZFA019): the app-facing
+// package's endorsement policy (no unbacked default_package endorsements to
+// the pure-Dart siblings), the kernel-only platform interface, family
+// lockstep, module teardown and the hardened launch CI are pinned here so a
+// release cannot regress them.
 import 'dart:io';
 
 import 'package:test/test.dart';
@@ -36,14 +38,20 @@ void main() {
   );
 
   group('federated blueprint', () {
-    test('the app-facing package endorses every platform member', () {
+    test('the app-facing package does not endorse pure-Dart siblings as default plugins', () {
       final pubspec = File('${app.path}/pubspec.yaml').readAsStringSync();
 
+      // The android/ios/macos siblings are pure-Dart ports over an injected
+      // channel, not Flutter plugins, so a default_package endorsement of them
+      // is unbacked and makes `flutter test` emit missing-default-plugin
+      // warnings (issue #32). They must not be endorsed as default plugins.
       for (final platform in const ['android', 'ios', 'macos']) {
         expect(
           pubspec,
-          contains('default_package: zuraffa_wasm_$platform'),
-          reason: '$platform must be endorsed via default_package',
+          isNot(contains('default_package: zuraffa_wasm_$platform')),
+          reason:
+              '$platform sibling is pure-Dart, not a plugin; do not '
+              'endorse it via default_package (issue #32)',
         );
       }
     });
